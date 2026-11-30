@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.13.34] - 2026-11-30
+
+- Docs: Cursor and VS Code install badges, hosted brand mark in README.
+- Registry: republish so the entry carries `websiteUrl`.
+
 ## [1.13.33] - 2026-11-24
 
 - Sync the shared tool definitions with AlterLab
