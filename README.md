@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="AlterLab Logo" width="120" />
+  <img src="https://alterlab.io/brand/marks/alterlab-scrape.svg" alt="AlterLab logo" width="120" />
 </p>
 
 <h1 align="center">AlterLab MCP Server</h1>
@@ -13,6 +13,11 @@
   <a href="https://www.npmjs.com/package/alterlab-mcp-server"><img src="https://img.shields.io/npm/dm/alterlab-mcp-server.svg" alt="npm downloads" /></a>
   <a href="https://github.com/RapierCraft/alterlab-mcp-server/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/alterlab-mcp-server.svg" alt="license" /></a>
   <a href="https://smithery.ai/server/alterlab-mcp-server"><img src="https://smithery.ai/badge/alterlab-mcp-server" alt="Smithery" /></a>
+</p>
+
+<p align="center">
+  <a href="https://cursor.com/en/install-mcp?name=alterlab&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImFsdGVybGFiLW1jcC1zZXJ2ZXJAbGF0ZXN0Il0sImVudiI6eyJBTFRFUkxBQl9BUElfS0VZIjoiWU9VUl9BUElfS0VZIn19"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Install in Cursor" height="28" /></a>
+  <a href="https://insiders.vscode.dev/redirect/mcp/install?name=alterlab&config=%7B%22name%22%3A%22alterlab%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22alterlab-mcp-server%40latest%22%5D%2C%22env%22%3A%7B%22ALTERLAB_API_KEY%22%3A%22%24%7Binput%3Aalterlab_api_key%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22alterlab_api_key%22%2C%22description%22%3A%22AlterLab%20API%20key%22%2C%22password%22%3Atrue%7D%5D"><img src="https://img.shields.io/badge/Install_in_VS_Code-0098FF?logo=visualstudiocode&logoColor=white" alt="Install in VS Code" height="28" /></a>
 </p>
 
 <p align="center">
