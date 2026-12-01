@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.13.35] - 2026-12-01
+
+- Sync the shared tool definitions with AlterLab
+
 ## [1.13.34] - 2026-11-30
 
 - Docs: Cursor and VS Code install badges, hosted brand mark in README.

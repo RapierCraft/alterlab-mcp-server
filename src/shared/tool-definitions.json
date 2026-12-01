@@ -4,6 +4,7 @@
     {
       "name": "alterlab_scrape",
       "title": "Scrape URL",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -63,6 +64,11 @@
             ],
             "default": "auto",
             "description": "Scraping mode: auto (recommended), html, js (headless browser), pdf, or ocr Default: auto."
+          },
+          "ocr_language": {
+            "type": "string",
+            "default": "eng",
+            "description": "Tesseract language for OCR: eng, fra, spa or deu; join with + for several (e.g. eng+fra). Used when mode is ocr or the ocr option is on; the OCR add-on is billed only when text is found. Default: eng."
           },
           "formats": {
             "type": "array",
@@ -843,6 +849,7 @@
     {
       "name": "alterlab_extract",
       "title": "Extract Structured Data",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -943,6 +950,7 @@
     {
       "name": "alterlab_screenshot",
       "title": "Capture Screenshot",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -950,7 +958,7 @@
         "openWorldHint": true
       },
       "summary": "Capture a full-page PNG screenshot of any URL, including anti-bot-protected sites",
-      "description": "Get a full-page PNG image of one URL, rendered in a real headless browser, when you need to see the page rather than read its text. Use when layout, charts or visual proof matter; for text content use alterlab_scrape. Cost: $0.004 per screenshot (browser tier). Use wait_for to wait for an element and wait_until to control load timing. Pass actions (for example dismiss_consent or evaluate) to prepare the page; the screenshot is captured after they run and action_results is returned. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
+      "description": "Get a full-page PNG image of one URL, rendered in a real headless browser, when you need to see the page rather than read its text. Use when layout, charts or visual proof matter; for text content use alterlab_scrape. Cost: $0.0007 per screenshot on direct egress, $0.0042 with a proxied browser (browser tier plus the $0.0002 screenshot add-on). Use wait_for to wait for an element and wait_until to control load timing. Pass actions (for example dismiss_consent or evaluate) to prepare the page; the screenshot is captured after they run and action_results is returned. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1519,6 +1527,7 @@
     {
       "name": "alterlab_crawl",
       "title": "Crawl Website",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -1754,6 +1763,7 @@
     {
       "name": "alterlab_search",
       "title": "Search the Web",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -1761,7 +1771,7 @@
         "openWorldHint": true
       },
       "summary": "Search the web and read the results in one call: a unified, vendor-neutral result list with each page as concise markdown",
-      "description": "Search the web and read the top results in one call: a vendor-neutral list of URLs, titles and snippets, with each result page as concise markdown. Use when you have a question or topic but no URL yet; for one known URL use alterlab_scrape. Cost: $0.001 per query; only fetched result pages are billed on top, and scrape_results=false returns the result list alone (cheapest). Each result has a content_status (ok, partial, blocked, timeout, dead_origin, pending). concise=false returns full-length content; mode trades latency for coverage; domain restricts to one site and time_range filters by recency. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
+      "description": "Search the web and read the top results in one call: a vendor-neutral list of URLs, titles and snippets, with each result page as concise markdown. Use when you have a question or topic but no URL yet; for one known URL use alterlab_scrape. Cost: $0.001 per query; only fetched result pages are billed on top, and scrape_results=false returns the result list alone (cheapest). Each result has a content_status (ok, partial, blocked, timeout, dead_origin, pending, blocked_by_source_robots); content_coverage counts ok and partial. Settled within the call when possible; if the response has a next_step, call again with search_id to fetch pending pages (free). concise=false returns full-length content; mode trades latency for coverage; domain restricts to one site and time_range filters by recency. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1851,16 +1861,18 @@
           },
           "safe_search": {
             "type": "boolean"
+          },
+          "search_id": {
+            "type": "string",
+            "description": "Fetch an earlier search (its search_id) instead of starting a new one; free. Use it when a result says pages are still being fetched."
           }
-        },
-        "required": [
-          "query"
-        ]
+        }
       }
     },
     {
       "name": "alterlab_research",
       "title": "Deep Research",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -1955,6 +1967,7 @@
     {
       "name": "alterlab_map",
       "title": "Map Website URLs",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2042,6 +2055,7 @@
     {
       "name": "alterlab_batch_scrape",
       "title": "Scrape Multiple URLs",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2119,6 +2133,7 @@
     {
       "name": "alterlab_batch",
       "title": "Start Batch Job",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -2214,6 +2229,7 @@
     {
       "name": "alterlab_estimate_cost",
       "title": "Estimate Scrape Cost",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2266,6 +2282,7 @@
     {
       "name": "alterlab_approval",
       "title": "Check Spend Approval",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2291,6 +2308,7 @@
     {
       "name": "alterlab_batch_resume",
       "title": "Resume Paused Batch",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -2316,6 +2334,7 @@
     {
       "name": "alterlab_pricing",
       "title": "Get Pricing",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2332,6 +2351,7 @@
     {
       "name": "alterlab_news",
       "title": "Get News Headlines",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2375,6 +2395,7 @@
     {
       "name": "alterlab_site_profile",
       "title": "Get Site Profile",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2382,7 +2403,7 @@
         "openWorldHint": false
       },
       "summary": "See how a domain behaves before scraping it: measured success rate, typical tier and cost, common failures (free, no API key needed)",
-      "description": "Look up what AlterLab has measured about a domain; a layer or field with too few samples is omitted, never estimated. Public: success_rate, typical_tier, typical cost, median_latency_ms, antibot_vendor and common_failures over many customers' unauthenticated scrapes, with field_samples. platform: vendor_family, challenge_class and recommended_mode (auto or js) across all traffic, gated on request volume only, no customer data. own (signed-in sessions only): your organisation's last 30 days on the host: by_tier and by_mode success, cheapest_successful_tier, median cost and latency, common_failures, last_success_at. known is true when any layer has data; next_action suggests the measured cheapest mode and tier. Use before scraping a site to budget credits and skip failed probes; it is informational, AlterLab still chooses tier, proxy and pace. An unknown domain returns known: false and the free estimate path (alterlab_estimate_cost). Free, and a call never scrapes the site.",
+      "description": "Look up what AlterLab has measured about a domain; a layer or field with too few samples is omitted, never estimated. Public: success_rate, typical_tier, typical cost, median_latency_ms, antibot_vendor and common_failures over many customers' unauthenticated scrapes, with field_samples. platform: vendor_family, challenge_class and recommended_mode (auto or js) across all traffic, plus common_failures, typical_tier, median_cost_microcents, median_latency_ms, recovered_success_rate and structured_data.share with field_samples; volume-gated, no customer data. own (signed-in sessions only): your organisation's last 30 days: by_tier and by_mode success, cheapest_successful_tier, median cost and latency, common_failures, last_success_at. known is true when any layer has data; next_action suggests the measured cheapest mode and tier. Use before scraping to budget credits and skip failed probes; informational, AlterLab still chooses tier, proxy and pace. An unknown domain returns known: false and the free estimate path (alterlab_estimate_cost). Free; never scrapes the site.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2399,13 +2420,14 @@
     {
       "name": "alterlab_keyword_ideas",
       "title": "Get Keyword Ideas",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
       },
-      "summary": "Get question and long-tail keyword ideas for a seed from autocomplete, People Also Ask and related searches",
+      "summary": "Get question and long-tail keyword ideas for a seed from autocomplete (People Also Ask and related searches are best-effort and currently return nothing)",
       "description": "Fan out a seed keyword across autocomplete (seed + a-z + who/what/how/why/best/vs), People Also Ask and related searches, and get deduplicated ideas, each with source, question flag, intent (question, commercial, navigational, informational) and a 0-1 relevance score. volume is always null: there is no search-volume data, and the score is relevance (frequency across sources and positions), not volume. Billed per successful call; set quote_only=true to get the price first without running anything. Results are cached 7 days per seed, country and language and a cache hit costs half the quote.",
       "inputSchema": {
         "type": "object",
@@ -2452,14 +2474,15 @@
     {
       "name": "alterlab_geocode",
       "title": "Geocode Address or Landmark",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
       },
-      "summary": "Turn an informal address or landmark description into coordinates with provenance",
-      "description": "Resolve an informal address, place name or landmark description (including distance hints like 'a school 67 m away, a university 272 m away') to coordinate candidates. Each candidate has name, address, lat, lng, a 0-1 confidence that rises when sources agree, and the source and source_url it came from. Pass near (lat/lng), city or country to bias results. Cost: priced like one search query; no charge when nothing is found. Available when geocoding is enabled on the deployment; otherwise the API returns 503 geocode_not_enabled with no charge.",
+      "summary": "Turn an informal address or landmark description into coordinates with provenance (OpenStreetMap coverage is currently India only)",
+      "description": "Resolve an informal address, place name or landmark description (including distance hints like 'a school 67 m away, a university 272 m away') to coordinate candidates. Each candidate has name, address, lat, lng, a 0-1 confidence calibrated from name match, city/country match and source agreement, and the source and source_url it came from. Pass near (lat/lng), city or country to bias results. Coverage: the OpenStreetMap extract currently covers India only; outside India results come from web search alone and are less reliable. Cost: priced like one search query; no charge when nothing is found. Available when geocoding is enabled on the deployment; otherwise the API returns 503 geocode_not_enabled with no charge.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2502,14 +2525,15 @@
     {
       "name": "alterlab_ai_visibility",
       "title": "AI Visibility Check",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
       },
-      "summary": "Check whether and how a brand appears in AI answers (Google AI Overviews and AI Mode, ChatGPT, Perplexity, Gemini, Copilot)",
-      "description": "Run prompts against AI answer engines through their public, logged-out interfaces and get, per engine and run, the answer text, whether the brand is mentioned and its position, competitors mentioned, cited URLs and domains and a sentiment label, plus per-prompt mention rate, share of voice and citation share with the sample size. Answers vary run to run, so set runs_per_prompt. Billed per successful engine answer only; an engine that needs login returns engine_unavailable_logged_out and is not billed. Use action=quote (or action=check with quote_only=true) to get the price first, and set hard_cap_microcents to refuse any run quoted above it. action=check (default) runs the check; action=status and action=results read a past run by run_id.",
+      "summary": "Check whether and how a brand appears in AI answers (beta: Google AI Overviews and AI Mode, ChatGPT, Perplexity, Gemini, Copilot; answer capture is not yet reliable on every engine)",
+      "description": "Beta: engines are captured through their public, logged-out interfaces and some can fail or return engine_unavailable_logged_out until each passes 80% clean answers; failed answers are never billed. Run prompts against AI answer engines through those interfaces and get, per engine and run, the answer text, whether the brand is mentioned and its position, competitors mentioned, cited URLs and domains and a sentiment label, plus per-prompt mention rate, share of voice and citation share with the sample size. Answers vary run to run, so set runs_per_prompt. Billed per successful engine answer only; an engine that needs login returns engine_unavailable_logged_out and is not billed. Use action=quote (or action=check with quote_only=true) to get the price first, and set hard_cap_microcents to refuse any run quoted above it. action=check (default) runs the check; action=status and action=results read a past run by run_id.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2583,6 +2607,7 @@
     {
       "name": "alterlab_feedback",
       "title": "Send Feedback",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -2657,6 +2682,26 @@
             "type": "boolean",
             "description": "File as a new report even when a close match exists"
           },
+          "list": {
+            "type": "boolean",
+            "description": "Instead of filing, list the reports your API key's account has filed (newest first, with status and ticket_ref). Requires an API key"
+          },
+          "cluster_key": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Instead of filing, read the status of this report cluster; with your key it also returns your created_at, summary and ticket_ref. Use list to recover a lost cluster_key"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "With list: page size (default 20)"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "With list: reports to skip"
+          },
           "reports": {
             "type": "array",
             "maxItems": 10,
@@ -2685,6 +2730,7 @@
     {
       "name": "alterlab_support_ticket",
       "title": "Open Support Ticket",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -2746,6 +2792,7 @@
     {
       "name": "alterlab_create_account",
       "title": "Create Account",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -2778,6 +2825,7 @@
     {
       "name": "alterlab_create_api_key",
       "title": "Create API Key",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -2794,6 +2842,7 @@
     {
       "name": "search_alterlab",
       "title": "Search AlterLab Docs",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2830,6 +2879,7 @@
     {
       "name": "read_alterlab_page",
       "title": "Read AlterLab Page",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2855,6 +2905,7 @@
     {
       "name": "alterlab_serp",
       "title": "Search Engine Results",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2932,6 +2983,7 @@
     {
       "name": "alterlab_job",
       "title": "Job Status",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -2972,6 +3024,7 @@
     {
       "name": "alterlab_balance",
       "title": "Balance and Usage",
+      "profiles": ["chat", "agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -3009,6 +3062,7 @@
     {
       "name": "alterlab_monitor",
       "title": "Page Monitors",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -3124,6 +3178,7 @@
     {
       "name": "alterlab_schedule",
       "title": "Scrape Schedules",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -3206,6 +3261,7 @@
     {
       "name": "alterlab_workflow_run",
       "title": "Run Workflow",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -3235,6 +3291,7 @@
     {
       "name": "alterlab_store_search",
       "title": "Search Data Store",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -3271,6 +3328,7 @@
     {
       "name": "alterlab_store_get",
       "title": "Get Data Store Listing",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -3299,6 +3357,7 @@
     {
       "name": "alterlab_store_quote",
       "title": "Quote Data Store Run",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -3333,6 +3392,7 @@
     {
       "name": "alterlab_store_run",
       "title": "Run Data Store Listing",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -3379,6 +3439,7 @@
     {
       "name": "alterlab_listing_draft_create",
       "title": "Create Listing Draft",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -3403,6 +3464,7 @@
     {
       "name": "alterlab_listing_draft_test",
       "title": "Test Listing Draft",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -3427,6 +3489,7 @@
     {
       "name": "alterlab_listing_publish",
       "title": "Publish Listing Draft",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -3451,6 +3514,7 @@
     {
       "name": "alterlab_run_create",
       "title": "Create Run (beta)",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -3502,6 +3566,7 @@
     {
       "name": "alterlab_run_approve",
       "title": "Approve Run (beta)",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -3532,6 +3597,7 @@
     {
       "name": "alterlab_run_stream",
       "title": "Stream Run Events (beta)",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -3568,6 +3634,7 @@
     {
       "name": "alterlab_run_result",
       "title": "Get Run Result (beta)",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -3593,6 +3660,7 @@
     {
       "name": "alterlab_run_cancel",
       "title": "Cancel Run (beta)",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -3618,6 +3686,7 @@
     {
       "name": "alterlab_hands_pending",
       "title": "Pending Agent Requests",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -3639,6 +3708,7 @@
     {
       "name": "alterlab_hands_answer",
       "title": "Answer Agent Request",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -3681,6 +3751,7 @@
     {
       "name": "alterlab_connect",
       "title": "Connect a Site",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -3727,6 +3798,7 @@
     {
       "name": "alterlab_sessions",
       "title": "Connected Sessions",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -3757,6 +3829,7 @@
     {
       "name": "alterlab_task_start",
       "title": "Start Browser Task",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -3834,6 +3907,7 @@
     {
       "name": "alterlab_task_act",
       "title": "Act in Browser Task",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -3925,6 +3999,7 @@
     {
       "name": "alterlab_task_observe",
       "title": "Observe Browser Task",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -3950,6 +4025,7 @@
     {
       "name": "alterlab_task_schema",
       "title": "Browser Task Page Schema",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -3975,6 +4051,7 @@
     {
       "name": "alterlab_task_vision_capture",
       "title": "Browser Task Region Screenshot",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -4004,6 +4081,7 @@
     {
       "name": "alterlab_task_vision_act",
       "title": "Browser Task Click By Coordinates",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -4059,6 +4137,7 @@
     {
       "name": "alterlab_task_answer",
       "title": "Answer Task Request",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -4103,6 +4182,7 @@
     {
       "name": "alterlab_task_status",
       "title": "Browser Task Status",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -4128,6 +4208,7 @@
     {
       "name": "alterlab_request_credential",
       "title": "Request Credential",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -4238,6 +4319,7 @@
     {
       "name": "alterlab_task_control",
       "title": "Control Browser Task",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
@@ -4279,6 +4361,7 @@
     {
       "name": "alterlab_facts",
       "title": "Hands Facts",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -4312,6 +4395,7 @@
     {
       "name": "alterlab_hands_triggers",
       "title": "Hands Triggers",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -4402,6 +4486,7 @@
     {
       "name": "alterlab_hands_conversations",
       "title": "Hands Conversations",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -4543,6 +4628,7 @@
     {
       "name": "alterlab_requirements",
       "title": "Hands Requirements",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -4576,6 +4662,7 @@
     {
       "name": "alterlab_policy_evaluate",
       "title": "Evaluate Approval Policy",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -4663,6 +4750,7 @@
     {
       "name": "alterlab_content_check",
       "title": "Hands Content Check",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -4706,6 +4794,7 @@
     {
       "name": "alterlab_hands_run",
       "title": "Hands Delegated Run",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -4764,6 +4853,7 @@
     {
       "name": "alterlab_hands_share",
       "title": "Hands Share Run",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -4787,6 +4877,7 @@
     {
       "name": "alterlab_routes",
       "title": "Hands Routes",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,
@@ -4858,6 +4949,7 @@
     {
       "name": "alterlab_hands_access",
       "title": "Hands Access",
+      "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
@@ -4875,12 +4967,12 @@
         }
       }
     },
-    {"name": "alterlab_feed_create", "title": "Create Listing Feed", "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}, "summary": "Subscribe to a data store listing on a cron and receive only new, changed and removed entities", "description": "Run a listing on a cron and get one signed webhook per run with only the new, changed (field-level previous/current plus provenance) and removed entities. The monthly cap is hard: the feed stops (status capped) rather than exceed it, and only valid results are billed. Returns the feed, its expected monthly cost and the webhook secret once. Set preset to new-merchant-radar (slug maps-places) or business-contact-refresh (slug website-contacts) for AlterLab Official defaults. Schedules more frequent than the server minimum interval (60 minutes by default) are rejected with a 422.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}, "input": {"type": "object", "description": "Listing input; validated against the listing input_schema"}, "monthly_cap_microcents": {"type": "integer", "minimum": 1, "description": "Hard monthly spend cap in microcents"}, "cron_expression": {"type": "string", "description": "Five-field cron; required unless a preset supplies it. Must not fire more often than every 60 minutes (server minimum)"}, "timezone": {"type": "string", "description": "IANA timezone. Default: UTC"}, "webhook_url": {"type": "string", "description": "https URL that receives the delta"}, "delivery_mode": {"type": "string", "enum": ["delta", "full"], "description": "delta sends only changes, full sends every result. Default: delta"}, "preset": {"type": "string", "description": "AlterLab Official feed preset name"}, "max_results": {"type": "integer", "minimum": 1, "description": "Results per run. Default: 100"}}, "required": ["slug", "monthly_cap_microcents"]}},
-    {"name": "alterlab_feed_list", "title": "List Listing Feeds", "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}, "summary": "List your feeds for a listing", "description": "List your listing feeds for one listing with status, spend against the cap and next run.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}}, "required": ["slug"]}},
-    {"name": "alterlab_feed_update", "title": "Update Listing Feed", "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}, "summary": "Change a feed's input, cron, cap, webhook or pause it", "description": "Update a feed's input, cron, timezone, webhook, delivery mode, cap or status (active or paused). A new cron must respect the minimum interval (60 minutes by default). Raising the cap does not resume a capped feed until it is set to active.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}, "feed_id": {"type": "string", "minLength": 1, "description": "Feed id"}, "input": {"type": "object", "description": "New listing input"}, "cron_expression": {"type": "string", "description": "New five-field cron. Must not fire more often than every 60 minutes (server minimum)"}, "monthly_cap_microcents": {"type": "integer", "minimum": 1, "description": "New hard monthly cap in microcents"}, "webhook_url": {"type": "string", "description": "New https webhook URL"}, "status": {"type": "string", "enum": ["active", "paused"], "description": "Resume or pause the feed"}}, "required": ["slug", "feed_id"]}},
-    {"name": "alterlab_feed_delete", "title": "Delete Listing Feed", "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true}, "summary": "Stop and remove a feed", "description": "Stop a feed and remove it. Past deltas are no longer readable.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}, "feed_id": {"type": "string", "minLength": 1, "description": "Feed id"}}, "required": ["slug", "feed_id"]}},
-    {"name": "alterlab_feed_deltas", "title": "Read Feed Deltas", "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}, "summary": "Read a feed's per-run new, changed and removed entities", "description": "Read the feed's runs newest first, each with its new, changed and removed entities and the dataset version.", "inputSchema": {"type": "object", "properties": {"feed_id": {"type": "string", "minLength": 1, "description": "Feed id"}, "page": {"type": "integer", "minimum": 1, "description": "Page number. Default: 1"}, "page_size": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Runs per page. Default: 20"}}, "required": ["feed_id"]}},
-    {"name": "alterlab_alert_rule", "title": "Alert Rules", "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}, "summary": "Create, list, update, test or delete alert rules and read alert history", "description": "Manage alert rules that notify you by email, webhook or Slack when your account crosses a threshold (credit balance, domain or product failure rate, response-time spike, failed schedules, stuck runs). action=create needs name, alert_type and conditions; list returns your rules; get, update (PATCH, only the fields you send), delete and test take rule_id (test sends a sample alert through the rule's channels); history lists fired alerts. Use alterlab_monitor instead to watch a page for content changes. Cloud export, extraction templates, org and API key management, BYOK and workflow definitions have no MCP tool: they are dashboard/API only.", "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["create", "list", "get", "update", "delete", "test", "history"], "description": "create, list, get, update, delete, test or history"}, "rule_id": {"type": "string", "description": "get, update, delete, test: alert rule ID. history: optional filter"}, "name": {"type": "string", "minLength": 1, "maxLength": 255, "description": "create, update: rule name"}, "alert_type": {"type": "string", "enum": ["credit_threshold", "domain_failure_rate", "job_consecutive_failures", "response_time_spike", "daily_failure_count", "schedule_failure", "product_failure_rate", "product_cost_spike", "product_run_stuck", "recurring_run_auto_paused", "map_urls_changed"], "description": "create: what the rule watches. list, history: optional filter"}, "conditions": {"type": "object", "description": "create, update: thresholds for the alert_type, e.g. {threshold_microcents: 1000000} for credit_threshold or {failure_rate_pct: 50, window_minutes: 60} for domain_failure_rate"}, "domain_filter": {"type": "array", "items": {"type": "string"}, "maxItems": 50, "description": "create, update: limit the rule to these domains"}, "channels": {"type": "object", "description": "create, update: delivery channels {email: bool, webhook_id: str, slack_webhook_url: str}. Default {email: true}"}, "cooldown_minutes": {"type": "integer", "minimum": 5, "maximum": 1440, "description": "create, update: minutes before the rule can fire again. Default 60"}, "is_active": {"type": "boolean", "description": "update: enable or disable the rule"}, "include_inactive": {"type": "boolean", "description": "list: include disabled rules. Default false"}, "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "history: page size. Default 50"}, "offset": {"type": "integer", "minimum": 0, "description": "history: rows to skip. Default 0"}}, "required": ["action"]}},
-    {"name": "alterlab_webhook", "title": "Account Webhooks", "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}, "summary": "Create, list, update, test or delete account webhooks and read deliveries", "description": "Manage account webhooks: HTTPS endpoints that receive signed events such as job.completed, batch.completed, monitor.changed, credits.low and run.* events. action=create needs url (events defaults to job.completed); the response carries the signing secret once, so store it. list returns your webhooks; get, update (replaces the fields you send), delete, test (sends a sample event_type) and deliveries (recent delivery attempts) take webhook_id. Secret rotation stays in the dashboard and REST API. Use webhook_url on a single request instead when you only need one callback. Cloud export, extraction templates, org and API key management, BYOK and workflow definitions have no MCP tool: they are dashboard/API only.", "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["create", "list", "get", "update", "delete", "test", "deliveries"], "description": "create, list, get, update, delete, test or deliveries"}, "webhook_id": {"type": "string", "description": "get, update, delete, test, deliveries: webhook ID"}, "name": {"type": "string", "minLength": 1, "maxLength": 100, "description": "create, update: webhook name. Default 'My Webhook'"}, "url": {"type": "string", "description": "create, update: HTTPS endpoint that receives events"}, "events": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "create, update: event types to subscribe to, e.g. ['job.completed', 'monitor.changed']. Default ['job.completed']"}, "is_active": {"type": "boolean", "description": "update: enable or disable the webhook"}, "include_inactive": {"type": "boolean", "description": "list: include disabled webhooks. Default false"}, "event_type": {"type": "string", "description": "test: event type of the sample payload. Default job.completed"}, "status": {"type": "string", "enum": ["pending", "success", "failed", "retrying"], "description": "deliveries: optional status filter"}, "limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "deliveries: page size. Default 50"}, "offset": {"type": "integer", "minimum": 0, "description": "deliveries: rows to skip. Default 0"}}, "required": ["action"]}}
+    {"name": "alterlab_feed_create", "title": "Create Listing Feed", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}, "summary": "Subscribe to a data store listing on a cron and receive only new, changed and removed entities", "description": "Run a listing on a cron and get one signed webhook per run with only the new, changed (field-level previous/current plus provenance) and removed entities. The monthly cap is hard: the feed stops (status capped) rather than exceed it, and only valid results are billed. Returns the feed, its expected monthly cost and the webhook secret once. Set preset to new-merchant-radar (slug maps-places) or business-contact-refresh (slug website-contacts) for AlterLab Official defaults. Schedules more frequent than the server minimum interval (60 minutes by default) are rejected with a 422.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}, "input": {"type": "object", "description": "Listing input; validated against the listing input_schema"}, "monthly_cap_microcents": {"type": "integer", "minimum": 1, "description": "Hard monthly spend cap in microcents"}, "cron_expression": {"type": "string", "description": "Five-field cron; required unless a preset supplies it. Must not fire more often than every 60 minutes (server minimum)"}, "timezone": {"type": "string", "description": "IANA timezone. Default: UTC"}, "webhook_url": {"type": "string", "description": "https URL that receives the delta"}, "delivery_mode": {"type": "string", "enum": ["delta", "full"], "description": "delta sends only changes, full sends every result. Default: delta"}, "preset": {"type": "string", "description": "AlterLab Official feed preset name"}, "max_results": {"type": "integer", "minimum": 1, "description": "Results per run. Default: 100"}}, "required": ["slug", "monthly_cap_microcents"]}},
+    {"name": "alterlab_feed_list", "title": "List Listing Feeds", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}, "summary": "List your feeds for a listing", "description": "List your listing feeds for one listing with status, spend against the cap and next run.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}}, "required": ["slug"]}},
+    {"name": "alterlab_feed_update", "title": "Update Listing Feed", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}, "summary": "Change a feed's input, cron, cap, webhook or pause it", "description": "Update a feed's input, cron, timezone, webhook, delivery mode, cap or status (active or paused). A new cron must respect the minimum interval (60 minutes by default). Raising the cap does not resume a capped feed until it is set to active.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}, "feed_id": {"type": "string", "minLength": 1, "description": "Feed id"}, "input": {"type": "object", "description": "New listing input"}, "cron_expression": {"type": "string", "description": "New five-field cron. Must not fire more often than every 60 minutes (server minimum)"}, "monthly_cap_microcents": {"type": "integer", "minimum": 1, "description": "New hard monthly cap in microcents"}, "webhook_url": {"type": "string", "description": "New https webhook URL"}, "status": {"type": "string", "enum": ["active", "paused"], "description": "Resume or pause the feed"}}, "required": ["slug", "feed_id"]}},
+    {"name": "alterlab_feed_delete", "title": "Delete Listing Feed", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true}, "summary": "Stop and remove a feed", "description": "Stop a feed and remove it. Past deltas are no longer readable.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}, "feed_id": {"type": "string", "minLength": 1, "description": "Feed id"}}, "required": ["slug", "feed_id"]}},
+    {"name": "alterlab_feed_deltas", "title": "Read Feed Deltas", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}, "summary": "Read a feed's per-run new, changed and removed entities", "description": "Read the feed's runs newest first, each with its new, changed and removed entities and the dataset version.", "inputSchema": {"type": "object", "properties": {"feed_id": {"type": "string", "minLength": 1, "description": "Feed id"}, "page": {"type": "integer", "minimum": 1, "description": "Page number. Default: 1"}, "page_size": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Runs per page. Default: 20"}}, "required": ["feed_id"]}},
+    {"name": "alterlab_alert_rule", "title": "Alert Rules", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}, "summary": "Create, list, update, test or delete alert rules and read alert history", "description": "Manage alert rules that notify you by email, webhook or Slack when your account crosses a threshold (credit balance, domain or product failure rate, response-time spike, failed schedules, stuck runs). action=create needs name, alert_type and conditions; list returns your rules; get, update (PATCH, only the fields you send), delete and test take rule_id (test sends a sample alert through the rule's channels); history lists fired alerts. Use alterlab_monitor instead to watch a page for content changes. Cloud export, extraction templates, org and API key management, BYOK and workflow definitions have no MCP tool: they are dashboard/API only.", "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["create", "list", "get", "update", "delete", "test", "history"], "description": "create, list, get, update, delete, test or history"}, "rule_id": {"type": "string", "description": "get, update, delete, test: alert rule ID. history: optional filter"}, "name": {"type": "string", "minLength": 1, "maxLength": 255, "description": "create, update: rule name"}, "alert_type": {"type": "string", "enum": ["credit_threshold", "domain_failure_rate", "job_consecutive_failures", "response_time_spike", "daily_failure_count", "schedule_failure", "product_failure_rate", "product_cost_spike", "product_run_stuck", "recurring_run_auto_paused", "map_urls_changed"], "description": "create: what the rule watches. list, history: optional filter"}, "conditions": {"type": "object", "description": "create, update: thresholds for the alert_type, e.g. {threshold_microcents: 1000000} for credit_threshold or {failure_rate_pct: 50, window_minutes: 60} for domain_failure_rate"}, "domain_filter": {"type": "array", "items": {"type": "string"}, "maxItems": 50, "description": "create, update: limit the rule to these domains"}, "channels": {"type": "object", "description": "create, update: delivery channels {email: bool, webhook_id: str, slack_webhook_url: str}. Default {email: true}"}, "cooldown_minutes": {"type": "integer", "minimum": 5, "maximum": 1440, "description": "create, update: minutes before the rule can fire again. Default 60"}, "is_active": {"type": "boolean", "description": "update: enable or disable the rule"}, "include_inactive": {"type": "boolean", "description": "list: include disabled rules. Default false"}, "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "history: page size. Default 50"}, "offset": {"type": "integer", "minimum": 0, "description": "history: rows to skip. Default 0"}}, "required": ["action"]}},
+    {"name": "alterlab_webhook", "title": "Account Webhooks", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}, "summary": "Create, list, update, test or delete account webhooks and read deliveries", "description": "Manage account webhooks: HTTPS endpoints that receive signed events such as job.completed, batch.completed, monitor.changed, credits.low and run.* events. action=create needs url (events defaults to job.completed); the response carries the signing secret once, so store it. list returns your webhooks; get, update (replaces the fields you send), delete, test (sends a sample event_type) and deliveries (recent delivery attempts) take webhook_id. Secret rotation stays in the dashboard and REST API. Use webhook_url on a single request instead when you only need one callback. Cloud export, extraction templates, org and API key management, BYOK and workflow definitions have no MCP tool: they are dashboard/API only.", "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["create", "list", "get", "update", "delete", "test", "deliveries"], "description": "create, list, get, update, delete, test or deliveries"}, "webhook_id": {"type": "string", "description": "get, update, delete, test, deliveries: webhook ID"}, "name": {"type": "string", "minLength": 1, "maxLength": 100, "description": "create, update: webhook name. Default 'My Webhook'"}, "url": {"type": "string", "description": "create, update: HTTPS endpoint that receives events"}, "events": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "create, update: event types to subscribe to, e.g. ['job.completed', 'monitor.changed']. Default ['job.completed']"}, "is_active": {"type": "boolean", "description": "update: enable or disable the webhook"}, "include_inactive": {"type": "boolean", "description": "list: include disabled webhooks. Default false"}, "event_type": {"type": "string", "description": "test: event type of the sample payload. Default job.completed"}, "status": {"type": "string", "enum": ["pending", "success", "failed", "retrying"], "description": "deliveries: optional status filter"}, "limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "deliveries: page size. Default 50"}, "offset": {"type": "integer", "minimum": 0, "description": "deliveries: rows to skip. Default 0"}}, "required": ["action"]}}
   ]
 }
