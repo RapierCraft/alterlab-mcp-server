@@ -38,15 +38,23 @@ Then set your API key: `export ALTERLAB_API_KEY=sk_live_...` or add it to `.clau
 
 ### Cursor
 
-```bash
-# Add to .cursor/mcp.json — see full config below
-```
+Click the **Install in Cursor** badge above, or add the server to `.cursor/mcp.json` (see [full config](#install-in-cursor) below).
 
 ### Smithery
 
 ```bash
 npx -y @smithery/cli install alterlab-mcp-server --client claude
 ```
+
+### Remote (no install, OAuth)
+
+AlterLab also runs a hosted MCP server at `https://mcp.alterlab.io/mcp`. It signs you in with OAuth, so there is no API key to paste and nothing to run locally:
+
+```bash
+claude mcp add --transport http alterlab https://mcp.alterlab.io/mcp
+```
+
+Any client that supports remote MCP servers can use the same URL. Its OAuth metadata is published at [`https://mcp.alterlab.io/.well-known/oauth-protected-resource`](https://mcp.alterlab.io/.well-known/oauth-protected-resource).
 
 ---
 
@@ -348,6 +356,30 @@ Claude: "The Prime member price is $24.99 (public price: $34.99)"
 
 - **Stored sessions** (`session_id`): Best for repeated access to the same domain. Create once, reuse across requests.
 - **Inline cookies** (`cookies`): Best for one-off authenticated requests where you don't need to save the session.
+
+---
+
+## Examples by Tool
+
+### Claude Code
+
+```bash
+claude mcp add alterlab -- npx -y alterlab-mcp-server@latest
+```
+
+> *"Use alterlab_scrape to read https://example.com/pricing and summarize the plans in a table."*
+
+### Cursor
+
+Add the server to `.cursor/mcp.json` (or use the install badge above), then ask in chat:
+
+> *"Scrape the docs page at https://example.com/docs/api and generate TypeScript types for the response shapes."*
+
+### VS Code (Copilot agent mode)
+
+Use the install badge above, or add it to `.vscode/mcp.json`, then in agent mode:
+
+> *"Use alterlab_extract on this product page and return name, price and availability as JSON."*
 
 ---
 
