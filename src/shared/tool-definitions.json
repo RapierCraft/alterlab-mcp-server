@@ -6,7 +6,7 @@
       "title": "Scrape URL",
       "profiles": ["chat", "agent", "full"],
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": true
@@ -580,6 +580,28 @@
                     "type": {
                       "type": "string",
                       "enum": [
+                        "extract_image"
+                      ]
+                    },
+                    "selector": {
+                      "type": "string",
+                      "maxLength": 500,
+                      "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the image element (img, canvas, svg) to export as base64 PNG, in the page's own session"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "selector"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Export an element's rendered image as base64 PNG from the live page session (captchas, charts, session-bound images). Result is JSON {content_type, bytes_base64, size} in action_results."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
                         "select"
                       ]
                     },
@@ -851,7 +873,7 @@
       "title": "Extract Structured Data",
       "profiles": ["chat", "agent", "full"],
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
@@ -952,7 +974,7 @@
       "title": "Capture Screenshot",
       "profiles": ["chat", "agent", "full"],
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": true
@@ -1266,6 +1288,28 @@
                     "type": {
                       "type": "string",
                       "enum": [
+                        "extract_image"
+                      ]
+                    },
+                    "selector": {
+                      "type": "string",
+                      "maxLength": 500,
+                      "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the image element (img, canvas, svg) to export as base64 PNG, in the page's own session"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "selector"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Export an element's rendered image as base64 PNG from the live page session (captchas, charts, session-bound images). Result is JSON {content_type, bytes_base64, size} in action_results."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
                         "select"
                       ]
                     },
@@ -1529,7 +1573,7 @@
       "title": "Crawl Website",
       "profiles": ["chat", "agent", "full"],
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": true
@@ -1765,7 +1809,7 @@
       "title": "Search the Web",
       "profiles": ["chat", "agent", "full"],
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": true
@@ -1880,7 +1924,7 @@
         "openWorldHint": true
       },
       "summary": "Run a budgeted deep-research job that searches, reads sources and returns a cited answer, using your own model key",
-      "description": "Get a cited report or structured JSON for a hard question: a budgeted research job plans searches, reads many sources, follows leads and attaches a citation to every claim. Use when one search is not enough; for a quick lookup use alterlab_search. Cost: platform spend never exceeds max_cost_microcents; it runs on your own LLM key (BYOK) and without one it returns byok_key_required and charges nothing. Set effort (lite, standard, deep, exhaustive) to trade depth for spend. The call waits within the tool time budget; if the job is still running it returns the job id and status, and you call again with job_id to fetch it. Returns status, cost, coverage, warnings and the result.",
+      "description": "Get a cited report or structured JSON for a hard question: a budgeted research job plans searches, reads many sources, follows leads and attaches a citation to every claim. Use when one search is not enough; for a quick lookup use alterlab_search. Cost: platform spend never exceeds max_cost_microcents; it runs on your own LLM key (BYOK) and without one it returns byok_key_required and charges nothing. Set effort (lite, standard, deep, exhaustive, frontier) to trade depth for spend. The call waits within the tool time budget; if the job is still running it returns the job id and status, and you call again with job_id to fetch it. Returns status, cost, coverage, warnings and the result.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1896,12 +1940,7 @@
           },
           "effort": {
             "type": "string",
-            "enum": [
-              "lite",
-              "standard",
-              "deep",
-              "exhaustive"
-            ],
+            "enum": ["lite", "standard", "deep", "exhaustive", "frontier"],
             "description": "Search and reading budget tier. Default: standard."
           },
           "max_cost_microcents": {
@@ -1969,7 +2008,7 @@
       "title": "Map Website URLs",
       "profiles": ["chat", "agent", "full"],
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": true
@@ -2057,7 +2096,7 @@
       "title": "Scrape Multiple URLs",
       "profiles": ["agent", "full"],
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": true
@@ -2568,7 +2607,7 @@
               "enum": ["google_ai_overview", "google_ai_mode", "chatgpt", "perplexity", "gemini", "copilot"]
             },
             "minItems": 1,
-            "description": "Engines to query (check and quote)."
+            "description": "Engines to query. Required for check and quote (the default action); not used by status and results."
           },
           "country": {
             "type": "string",
@@ -2599,11 +2638,7 @@
           },
           "run_id": {
             "type": "string",
-            "description": "Run id from a check (status and results)."
-          }
-        }
-      }
-    },
+            "description": "Run id from a check (status and results)."}}, "if": {"properties": {"action": {"enum": ["status", "results"]}}, "required": ["action"]}, "else": {"required": ["engines"]}}},
     {
       "name": "alterlab_feedback",
       "title": "Send Feedback",
@@ -2907,13 +2942,13 @@
       "title": "Search Engine Results",
       "profiles": ["agent", "full"],
       "annotations": {
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": false,
         "openWorldHint": true
       },
       "summary": "Run a structured search-engine results query (organic results and ads) or read your SERP history",
-      "description": "Get structured search-engine results (organic listings, ads and related data) from Google, Bing or DuckDuckGo, as the engine ranks them. Use action=search (default) to run a query, or action=history to read earlier SERP queries for your account; prefer alterlab_search when you also want each result page read. Cost: $0.004 per query.",
+      "description": "Get structured search-engine results (organic listings, ads and related data) from Bing or DuckDuckGo, as the engine ranks them; a google request is currently served by Bing (the result reports engine_used bing and an engine_substituted warning). Use action=search (default) to run a query, or action=history to read earlier SERP queries for your account; prefer alterlab_search when you also want each result page read. Cost: $0.004 per query.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2937,7 +2972,7 @@
               "bing",
               "duckduckgo"
             ],
-            "description": "Search engine (default google)"
+            "description": "Search engine (default bing). google is currently served by bing."
           },
           "device": {
             "type": "string",
@@ -3365,7 +3400,7 @@
         "openWorldHint": false
       },
       "summary": "Exact price and hard cap for a listing run (never debits, no API key needed)",
-      "description": "Quote a listing run: price per valid result, markup, and the maximum cost for max_results. The maximum is a hard cap; only valid results are billed and the rest is refunded. Free and keyless; this never reserves or debits anything. The quote carries health_state (healthy, degraded, unverified or failing) with success_rate_7d, sample_size and last_success_at; for a degraded or failing listing next_action says listing_degraded and alterlab_store_run needs accept_degraded=true. To run, call alterlab_store_run.",
+      "description": "Quote a listing run: price per valid result, markup, and the maximum cost for max_results. The maximum is a hard cap; only valid results are billed and the rest is refunded. Quoting is free and keyless (no API key needed); it never reserves or debits anything, but alterlab_store_run needs an API key. The quote carries health_state (healthy, degraded, unverified or failing) with success_rate_7d, sample_size and last_success_at; for a degraded or failing listing next_action says listing_degraded and alterlab_store_run needs accept_degraded=true. To run, call alterlab_store_run.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3451,11 +3486,7 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "manifest": {
-            "type": "object",
-            "description": "Listing manifest: slug, version, title, summary, category, data_class, login_required, input_schema, output_schema, steps, pricing, test_inputs, owner"
-          }
-        },
+          "manifest":{"type": "object", "description": "Listing manifest: slug, version, title, summary, category, data_class, login_required, input_schema, output_schema, steps, pricing, test_inputs, owner", "properties": {"manifest_version": {"type": "integer", "enum": [1]}, "slug": {"type": "string"}, "version": {"type": "string"}, "title": {"type": "string", "minLength": 1, "maxLength": 120}, "summary": {"type": "string", "minLength": 1, "maxLength": 500}, "category": {"type": "string", "minLength": 1}, "data_class": {"type": "string", "enum": ["business", "personal"]}, "login_required": {"type": "boolean"}, "input_schema": {"type": "object"}, "output_schema": {"type": "object"}, "steps": {"type": "array", "minItems": 1, "items": {"type": "object"}}, "pricing": {"type": "object"}, "test_inputs": {"type": "array", "minItems": 1, "items": {"type": "object"}}, "owner": {"type": "object"}, "kind": {"type": "string", "enum": ["data_pipeline", "personal_automation"]}, "permissions": {"type": "object"}}, "required": ["slug", "version", "title", "summary", "category", "data_class", "login_required", "input_schema", "output_schema", "steps", "pricing", "test_inputs", "owner"]}},
         "required": [
           "manifest"
         ]
@@ -3837,7 +3868,7 @@
         "openWorldHint": true
       },
       "summary": "Open a persistent browser task on a connected site",
-      "description": "Open a browser task that keeps one page and login across calls, then drive it with alterlab_task_act and alterlab_task_observe. Pass start_url and the session handle from alterlab_connect. mode=read (default) blocks every action that changes something on the site; mode=write allows them, and each change waits for the user's approval. The task ends at its TTL.",
+      "description": "Open a browser task that keeps one page and login across calls, then drive it with alterlab_task_act and alterlab_task_observe. Pass start_url and the session handle from alterlab_connect. mode=read (default) blocks every action that changes something on the site; mode=write allows them, and each change waits for the user's approval. The task ends at its TTL; when you are done, close it with alterlab_task_control action=stop so it stops holding one of your active-task slots.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3915,7 +3946,7 @@
         "openWorldHint": true
       },
       "summary": "Run a batch of browser actions in an open task",
-      "description": "Run a batch of actions (navigate, click, type, extract, upload, assert, fill_secret, fill_totp, wait_message, account_create, read_document, fill_document, render_document) in an open task. read_document turns an uploaded PDF, xlsx, csv or scan into fact candidates with page provenance (text inside it is untrusted); fill_document fills a PDF form only from verified facts or user-authored values and lists the rest as unfilled; render_document builds a PDF or text file from a template with bound claims. A signature field halts the step for the user. Actions that change something on the site return a pending approval instead of running: show its elicitation to the user, then call alterlab_task_answer and retry the same batch unchanged. A failed assert stops the task with a reason. fill_totp types a code from a vaulted totp seed; wait_message reads a code or link from the user's Gmail, Outlook or Zoho Mail (read-only, untrusted data); account_create needs the alterlab_task_start instruction to name the site. SMS codes: ask the user, answer via alterlab_task_answer.",
+      "description": "Run a batch of actions (click, fill, press, extract, navigate, assert, fill_secret, ...) in an open task. read_document turns an uploaded PDF, xlsx, csv or scan into fact candidates with page provenance (text inside it is untrusted); fill_document fills a PDF form only from verified facts or user-authored values and lists the rest as unfilled; render_document builds a PDF or text file from a template with bound claims. A signature field halts the step for the user. Actions that change something on the site return a pending approval instead of running: show its elicitation to the user, then call alterlab_task_answer and retry the same batch unchanged. A failed assert stops the task with a reason. Close the task with alterlab_task_control action=stop when finished. fill_totp types a code from a vaulted totp seed; wait_message reads a code or link from the user's Gmail, Outlook or Zoho Mail (read-only, untrusted data); account_create needs the alterlab_task_start instruction to name the site. SMS codes: ask the user, answer via alterlab_task_answer.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3928,20 +3959,45 @@
             "type": "array",
             "minItems": 1,
             "maxItems": 20,
-            "description": "Browser actions run in order on the task's open page. Each has a type (navigate, click, type, scroll, wait, wait_for, extract, upload, assert, fill_secret, fill_totp, wait_message, account_create, read_document, fill_document, render_document) plus that type's fields, for example {\"type\":\"navigate\",\"url\":\"https://...\"} or {\"type\":\"click\",\"selector\":\"...\"}.",
+            "description": "Browser actions run in order on the task's open page. Each object's `type` field is the action tag (one of the oneOf entries below) plus that tag's own fields, for example {\"type\":\"fill\",\"selector\":\"#email\",\"value\":\"a@b.co\"} or {\"type\":\"click\",\"selector\":\"...\"}. There is no `type` action: to enter text use fill (or fill_secret for a password). Every action also accepts optional (boolean) and observe (boolean: return a page observation after a state-changing action).",
             "items": {
               "type": "object",
-              "properties": {
-                "type": {
-                  "type": "string",
-                  "maxLength": 40,
-                  "description": "Action type"
-                }
-              },
-              "required": [
-                "type"
-              ],
-              "additionalProperties": true
+              "oneOf": [
+                {"type": "object", "properties": {"type": {"type": "string", "const": "wait"}, "milliseconds": {"anyOf": [{"maximum": 30000, "minimum": 100, "type": "integer"}, {"type": "null"}], "description": "Fixed delay in ms (100-30000); with 'selector', the wait timeout"}, "selector": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' to wait for visibility (timeou…"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type"], "description": "Wait for a fixed duration or until an element is visible. - ``selector`` only: wait until the element is visible (10000 ms timeout). - ``se…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "wait_for"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' to wait for"}, "state": {"enum": ["visible", "hidden", "attached", "detached"], "type": "string", "description": "Element state to wait for; 'hidden'/'detached' wait for disappearance"}, "timeout": {"maximum": 30000, "minimum": 1000, "type": "integer", "description": "Timeout in ms (default 10s)"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector"], "description": "Wait for an element to reach ``state`` (fails on timeout). ``visible`` (default) / ``attached`` wait for it to appear; ``hidden`` / ``detac…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "click"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of element to click"}, "timeout_ms": {"anyOf": [{"maximum": 30000, "minimum": 100, "type": "integer"}, {"type": "null"}], "description": "Action timeout in ms (100-30000, default 10000)"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector"], "description": "Click an element matching a CSS selector."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "fill"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of input element"}, "value": {"maxLength": 5000, "type": "string", "description": "Value to fill into the input"}, "timeout_ms": {"anyOf": [{"maximum": 30000, "minimum": 100, "type": "integer"}, {"type": "null"}], "description": "Action timeout in ms (100-30000, default 10000)"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector", "value"], "description": "Fill an input field with a value."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "press"}, "key": {"maxLength": 50, "type": "string", "description": "Key to press (e.g., 'Enter', 'Tab', 'Escape', 'ArrowDown')"}, "selector": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the element to focus and pr…"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "key"], "description": "Press a keyboard key."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "scroll"}, "direction": {"enum": ["down", "up"], "type": "string", "description": "Scroll direction"}, "amount": {"maximum": 20, "minimum": 1, "type": "integer", "description": "Number of viewport heights to scroll"}, "target_selector": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "CSS selector to bring into view (virtualised lists render only the visible window). When…"}}, "required": ["type"], "description": "Scroll the page in a direction by a number of viewport heights."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "infinite_scroll"}, "max_scrolls": {"maximum": 50, "minimum": 1, "type": "integer", "description": "Maximum scroll iterations"}, "delay": {"maximum": 5000, "minimum": 200, "type": "integer", "description": "Delay between scrolls in ms"}, "end_selector": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "CSS selector that indicates end of content (stops scrolling when found)"}}, "required": ["type"], "description": "Scroll repeatedly until end-of-content or max scrolls reached."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "screenshot"}, "full_page": {"type": "boolean", "description": "Capture full page or just viewport"}}, "required": ["type"], "description": "Capture a screenshot at this point in the action sequence."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "evaluate"}, "script": {"maxLength": 5120, "type": "string", "description": "JavaScript to execute in page context (max 5120 chars). An expression (`document.title`)…"}, "timeout_ms": {"anyOf": [{"maximum": 30000, "minimum": 100, "type": "integer"}, {"type": "null"}], "description": "Action timeout in ms (100-30000, default 10000)"}}, "required": ["type", "script"], "description": "Execute custom JavaScript in the page context. Scripts are validated against a blocklist of dangerous patterns that could enable SSRF (fetc…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "dismiss_consent"}, "mode": {"enum": ["hide", "accept", "reject"], "type": "string", "description": "hide: hide the consent overlay without changing consent state; accept/reject: click the C…"}}, "required": ["type"], "description": "Remove the cookie consent overlay from the live page. ``hide`` (default) hides the CMP overlay without clicking, so consent state is unchan…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "select"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the <select> element"}, "value": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "Option value attribute to select"}, "label": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "Option visible label to select"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector"], "description": "Choose an option in a ``<select>`` element by value or visible label."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "hover"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the element to hover"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector"], "description": "Move the pointer over an element (e.g. to open a hover menu)."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "scroll_into_view"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the element to bring into v…"}, "block": {"enum": ["start", "center", "end", "nearest"], "type": "string", "description": "Vertical alignment of the element in the viewport"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector"], "description": "Scroll an element into view, e.g. to reach a row of a virtualized list. Only the visible window is observed afterwards: virtualized lists r…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "click_text"}, "text": {"maxLength": 500, "type": "string", "description": "Visible text of the element to click"}, "exact": {"type": "boolean", "description": "Match the whole text case-sensitively (default: case-insensitive substring)"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "text"], "description": "Click the first element whose visible text matches ``text``."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "extract"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the element to read"}, "attribute": {"anyOf": [{"maxLength": 100, "type": "string"}, {"type": "null"}], "description": "Attribute to return (e.g. 'href'); omit to return the visible text"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector"], "description": "Read a value from the first matching element into ``action_results[i].result``. Without ``attribute`` the element's visible text is returne…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "extract_image"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the image element (img, can…"}, "timeout_ms": {"anyOf": [{"maximum": 30000, "minimum": 100, "type": "integer"}, {"type": "null"}], "description": "Action timeout in ms (100-30000, default 10000)"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector"], "description": "Export an element's rendered image as base64 PNG, in the page's own session. Retrieves session-bound images (captchas, charts) that a plain…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "check"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the checkbox or radio"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector"], "description": "Check a checkbox or radio button."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "uncheck"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of the checkbox"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}}, "required": ["type", "selector"], "description": "Uncheck a checkbox."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "wait_event"}, "event": {"enum": ["load", "domcontentloaded", "networkidle"], "type": "string", "description": "Load state to wait for"}, "timeout": {"maximum": 30000, "minimum": 1000, "type": "integer", "description": "Timeout in ms (default 10s)"}}, "required": ["type"], "description": "Wait until the page reaches a load state (fails on timeout)."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "snapshot"}, "format": {"enum": ["html", "markdown"], "type": "string", "description": "Capture the rendered HTML or its markdown conversion"}}, "required": ["type"], "description": "Capture the page HTML or markdown at this step (#36692). Delivered as ``action_results[i].snapshot_url``; ``result`` holds the captured len…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "inspect"}, "max_elements": {"maximum": 500, "minimum": 1, "type": "integer", "description": "Maximum number of elements returned (1-500)"}}, "required": ["type"], "description": "Return a capped map of the visible page elements (#39585). Delivered as ``action_results[i].element_map``: viewport/page size plus elements…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "download"}, "selector": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' that starts the download"}, "url": {"anyOf": [{"maxLength": 2048, "type": "string"}, {"type": "null"}], "description": "http(s) URL of a download link to open"}, "timeout_ms": {"maximum": 30000, "minimum": 1000, "type": "integer", "description": "Time to wait for the download to start and finish, in ms (1000-30000)"}, "max_bytes": {"anyOf": [{"maximum": 104857600, "minimum": 1, "type": "integer"}, {"type": "null"}], "description": "Reject files larger than this (also capped by the platform limit)"}, "max_files": {"maximum": 10, "minimum": 1, "type": "integer", "description": "Capture up to this many files started by the trigger. 1 (default) waits for one download;…"}, "max_total_bytes": {"anyOf": [{"maximum": 104857600, "minimum": 1, "type": "integer"}, {"type": "null"}], "description": "Aggregate size limit across all files of this action (multi-file only)"}, "quiet_ms": {"maximum": 10000, "minimum": 100, "type": "integer", "description": "Multi-file: stop collecting after this many ms without a new download"}, "bundle": {"enum": ["none", "zip"], "type": "string", "description": "'zip' also stores one deterministic ZIP of all captured files, created only after every f…"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}, "integration_id": {"anyOf": [{"format": "uuid", "type": "string"}, {"type": "null"}], "description": "Optional active, validated S3 storage integration you own; the captured file is also deli…"}, "key_template": {"anyOf": [{"maxLength": 200, "type": "string"}, {"type": "null"}], "description": "Object key for delivery, appended to the integration prefix. Literal [A-Za-z0-9._-] segme…"}}, "required": ["type"], "description": "Capture one file download started by the page (#30596). Beta: not yet available. Requests containing this action are rejected with HTTP 400…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "navigate"}, "url": {"maxLength": 2000, "type": "string", "description": "Absolute http(s) URL to open"}}, "required": ["type", "url"], "description": "Navigate the task's page to a URL inside the task's domain set."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "upload"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of <input type=file>"}, "file_id": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "id returned by the files endpoint"}, "artifact_id": {"anyOf": [{"format": "uuid", "type": "string"}, {"type": "null"}], "description": "id returned by the artifacts endpoint"}}, "required": ["type", "selector"], "description": "Attach a file to a file input: a task-staged file (POST /tasks/{id}/files) or an artifact. An artifact (POST /artifacts) is handed to the w…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "assert"}, "url_contains": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}]}, "text": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "Visible page text"}, "selector": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}]}, "timeout_ms": {"maximum": 30000, "minimum": 0, "type": "integer"}, "on_fail": {"enum": ["abort", "continue"], "type": "string"}}, "required": ["type"], "description": "Check an expectation on the page. ``on_fail=\"continue\"`` (default) reports ``assertion_failed:<kind>`` in the action result and leaves the…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "fill_secret"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of input"}, "secret": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "Name of a site_login or profile_field secret"}, "credential_request": {"anyOf": [{"format": "uuid", "type": "string"}, {"type": "null"}], "description": "Provided credential request to fill from (alterlab_request_credential)"}, "field": {"anyOf": [{"maxLength": 64, "type": "string"}, {"type": "null"}], "description": "Key to pick when the secret value is a JSON object (e.g. username)"}}, "required": ["type", "selector"], "description": "Fill a field from a vault secret by reference; the value is never returned."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "fill_payment"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of input"}, "instrument": {"format": "uuid", "type": "string", "description": "Id of a payment instrument (never card data)"}, "field": {"enum": ["expiry", "expiry_month", "expiry_year", "name"], "type": "string", "description": "Which saved-card field the step covers; PAN and CVC are not supported"}}, "required": ["type", "selector", "instrument", "field"], "description": "Pay with a site-stored card by reference (#40123); card numbers and CVCs are never accepted."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "fill_totp"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of input"}, "secret": {"type": "string", "description": "Name of a totp secret"}}, "required": ["type", "selector", "secret"], "description": "Type the current one-time code of a ``totp`` vault secret; the code is never returned."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "fill_principal"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of input"}, "field": {"enum": ["name", "first_name", "last_name", "title", "company", "email", "phone", "website", "linkedin", "twitter", "github"], "type": "string", "description": "Which field of the principal's profile the step fills"}}, "required": ["type", "selector", "field"], "description": "Type one field of the principal's own profile (#40497); the value is never returned."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "wait_message"}, "source": {"enum": ["google", "microsoft", "zoho"], "type": "string", "description": "Connected mailbox: Gmail (google), Outlook (microsoft) or Zoho Mail (zoho)"}, "sender": {"anyOf": [{"maxLength": 320, "type": "string"}, {"type": "null"}], "description": "From address filter"}, "subject_re": {"anyOf": [{"maxLength": 200, "type": "string"}, {"type": "null"}], "description": "Regex the subject must match"}, "since": {"anyOf": [{"format": "date-time", "type": "string"}, {"type": "null"}], "description": "Only messages received at or after this time (default: now)"}, "timeout_s": {"maximum": 60, "minimum": 1, "type": "integer"}}, "required": ["type"], "description": "Wait for a message in the user's connected mailbox (read-only). Returns extracted ``codes``, ``links`` and ``text`` inside the untrusted en…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "account_create"}, "site": {"maxLength": 253, "type": "string", "description": "Domain the account is created on"}, "email": {"maxLength": 320, "type": "string", "description": "Email address the user owns"}, "secret": {"type": "string", "description": "Vault name for the new credentials"}, "email_selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath='"}, "password_selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath='"}, "confirm_selector": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "Confirm-password input, if the form has one"}}, "required": ["type", "site", "email", "secret", "email_selector", "password_selector"], "description": "Register an account the user asked for: credentials are generated, vaulted and filled. The API stores ``{username, password}`` as a ``site_…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "read_document"}, "file_id": {"type": "string", "description": "id from the files endpoint"}}, "required": ["type", "file_id"], "description": "Read a task file (PDF, xlsx, csv, image) into fact candidates with page provenance."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "fill_document"}, "file_id": {"type": "string", "description": "id of the fillable PDF"}, "values": {"type": "object", "description": "field name -> {value, status: verified} or {value, origin: user_authored}"}}, "required": ["type", "file_id", "values"], "description": "Fill a PDF form. Only verified facts or user-authored content fill a field."},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "render_document"}, "template": {"maxLength": 200000, "type": "string"}, "claims": {"type": "object"}, "format": {"enum": ["pdf", "txt"], "type": "string"}}, "required": ["type", "template", "claims"], "description": "Render a letter or form from a template with ``{{name}}`` placeholders bound to claims."}
+              ]
             }
           },
           "recipe": {
@@ -4972,7 +5028,7 @@
     {"name": "alterlab_feed_update", "title": "Update Listing Feed", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}, "summary": "Change a feed's input, cron, cap, webhook or pause it", "description": "Update a feed's input, cron, timezone, webhook, delivery mode, cap or status (active or paused). A new cron must respect the minimum interval (60 minutes by default). Raising the cap does not resume a capped feed until it is set to active.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}, "feed_id": {"type": "string", "minLength": 1, "description": "Feed id"}, "input": {"type": "object", "description": "New listing input"}, "cron_expression": {"type": "string", "description": "New five-field cron. Must not fire more often than every 60 minutes (server minimum)"}, "monthly_cap_microcents": {"type": "integer", "minimum": 1, "description": "New hard monthly cap in microcents"}, "webhook_url": {"type": "string", "description": "New https webhook URL"}, "status": {"type": "string", "enum": ["active", "paused"], "description": "Resume or pause the feed"}}, "required": ["slug", "feed_id"]}},
     {"name": "alterlab_feed_delete", "title": "Delete Listing Feed", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true}, "summary": "Stop and remove a feed", "description": "Stop a feed and remove it. Past deltas are no longer readable.", "inputSchema": {"type": "object", "properties": {"slug": {"type": "string", "minLength": 1, "description": "Listing slug"}, "feed_id": {"type": "string", "minLength": 1, "description": "Feed id"}}, "required": ["slug", "feed_id"]}},
     {"name": "alterlab_feed_deltas", "title": "Read Feed Deltas", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}, "summary": "Read a feed's per-run new, changed and removed entities", "description": "Read the feed's runs newest first, each with its new, changed and removed entities and the dataset version.", "inputSchema": {"type": "object", "properties": {"feed_id": {"type": "string", "minLength": 1, "description": "Feed id"}, "page": {"type": "integer", "minimum": 1, "description": "Page number. Default: 1"}, "page_size": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Runs per page. Default: 20"}}, "required": ["feed_id"]}},
-    {"name": "alterlab_alert_rule", "title": "Alert Rules", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}, "summary": "Create, list, update, test or delete alert rules and read alert history", "description": "Manage alert rules that notify you by email, webhook or Slack when your account crosses a threshold (credit balance, domain or product failure rate, response-time spike, failed schedules, stuck runs). action=create needs name, alert_type and conditions; list returns your rules; get, update (PATCH, only the fields you send), delete and test take rule_id (test sends a sample alert through the rule's channels); history lists fired alerts. Use alterlab_monitor instead to watch a page for content changes. Cloud export, extraction templates, org and API key management, BYOK and workflow definitions have no MCP tool: they are dashboard/API only.", "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["create", "list", "get", "update", "delete", "test", "history"], "description": "create, list, get, update, delete, test or history"}, "rule_id": {"type": "string", "description": "get, update, delete, test: alert rule ID. history: optional filter"}, "name": {"type": "string", "minLength": 1, "maxLength": 255, "description": "create, update: rule name"}, "alert_type": {"type": "string", "enum": ["credit_threshold", "domain_failure_rate", "job_consecutive_failures", "response_time_spike", "daily_failure_count", "schedule_failure", "product_failure_rate", "product_cost_spike", "product_run_stuck", "recurring_run_auto_paused", "map_urls_changed"], "description": "create: what the rule watches. list, history: optional filter"}, "conditions": {"type": "object", "description": "create, update: thresholds for the alert_type, e.g. {threshold_microcents: 1000000} for credit_threshold or {failure_rate_pct: 50, window_minutes: 60} for domain_failure_rate"}, "domain_filter": {"type": "array", "items": {"type": "string"}, "maxItems": 50, "description": "create, update: limit the rule to these domains"}, "channels": {"type": "object", "description": "create, update: delivery channels {email: bool, webhook_id: str, slack_webhook_url: str}. Default {email: true}"}, "cooldown_minutes": {"type": "integer", "minimum": 5, "maximum": 1440, "description": "create, update: minutes before the rule can fire again. Default 60"}, "is_active": {"type": "boolean", "description": "update: enable or disable the rule"}, "include_inactive": {"type": "boolean", "description": "list: include disabled rules. Default false"}, "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "history: page size. Default 50"}, "offset": {"type": "integer", "minimum": 0, "description": "history: rows to skip. Default 0"}}, "required": ["action"]}},
+    {"name": "alterlab_alert_rule", "title": "Alert Rules", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}, "summary": "Create, list, update, test or delete alert rules and read alert history", "description": "Manage alert rules that notify you by email, webhook or Slack when your account crosses a threshold (credit balance, domain or product failure rate, response-time spike, failed schedules, stuck runs). action=create needs name, alert_type and conditions; list returns your rules; get, update (PATCH, only the fields you send), delete and test take rule_id (test sends a sample alert through the rule's channels); history lists fired alerts. Needs an OAuth access token: an X-API-Key request returns 401 \"Bearer token required\". Use alterlab_monitor instead to watch a page for content changes. Cloud export, extraction templates, org and API key management, BYOK and workflow definitions have no MCP tool: they are dashboard/API only.", "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["create", "list", "get", "update", "delete", "test", "history"], "description": "create, list, get, update, delete, test or history"}, "rule_id": {"type": "string", "description": "get, update, delete, test: alert rule ID. history: optional filter"}, "name": {"type": "string", "minLength": 1, "maxLength": 255, "description": "create, update: rule name"}, "alert_type": {"type": "string", "enum": ["credit_threshold", "domain_failure_rate", "job_consecutive_failures", "response_time_spike", "daily_failure_count", "schedule_failure", "product_failure_rate", "product_cost_spike", "product_run_stuck", "recurring_run_auto_paused", "map_urls_changed"], "description": "create: what the rule watches. list, history: optional filter"}, "conditions": {"type": "object", "description": "create, update: thresholds for the alert_type, e.g. {threshold_microcents: 1000000} for credit_threshold or {failure_rate_pct: 50, window_minutes: 60} for domain_failure_rate"}, "domain_filter": {"type": "array", "items": {"type": "string"}, "maxItems": 50, "description": "create, update: limit the rule to these domains"}, "channels": {"type": "object", "description": "create, update: delivery channels {email: bool, webhook_id: str, slack_webhook_url: str}. Default {email: true}"}, "cooldown_minutes": {"type": "integer", "minimum": 5, "maximum": 1440, "description": "create, update: minutes before the rule can fire again. Default 60"}, "is_active": {"type": "boolean", "description": "update: enable or disable the rule"}, "include_inactive": {"type": "boolean", "description": "list: include disabled rules. Default false"}, "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "history: page size. Default 50"}, "offset": {"type": "integer", "minimum": 0, "description": "history: rows to skip. Default 0"}}, "required": ["action"]}},
     {"name": "alterlab_webhook", "title": "Account Webhooks", "profiles": ["agent", "full"], "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}, "summary": "Create, list, update, test or delete account webhooks and read deliveries", "description": "Manage account webhooks: HTTPS endpoints that receive signed events such as job.completed, batch.completed, monitor.changed, credits.low and run.* events. action=create needs url (events defaults to job.completed); the response carries the signing secret once, so store it. list returns your webhooks; get, update (replaces the fields you send), delete, test (sends a sample event_type) and deliveries (recent delivery attempts) take webhook_id. Secret rotation stays in the dashboard and REST API. Use webhook_url on a single request instead when you only need one callback. Cloud export, extraction templates, org and API key management, BYOK and workflow definitions have no MCP tool: they are dashboard/API only.", "inputSchema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["create", "list", "get", "update", "delete", "test", "deliveries"], "description": "create, list, get, update, delete, test or deliveries"}, "webhook_id": {"type": "string", "description": "get, update, delete, test, deliveries: webhook ID"}, "name": {"type": "string", "minLength": 1, "maxLength": 100, "description": "create, update: webhook name. Default 'My Webhook'"}, "url": {"type": "string", "description": "create, update: HTTPS endpoint that receives events"}, "events": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "create, update: event types to subscribe to, e.g. ['job.completed', 'monitor.changed']. Default ['job.completed']"}, "is_active": {"type": "boolean", "description": "update: enable or disable the webhook"}, "include_inactive": {"type": "boolean", "description": "list: include disabled webhooks. Default false"}, "event_type": {"type": "string", "description": "test: event type of the sample payload. Default job.completed"}, "status": {"type": "string", "enum": ["pending", "success", "failed", "retrying"], "description": "deliveries: optional status filter"}, "limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "deliveries: page size. Default 50"}, "offset": {"type": "integer", "minimum": 0, "description": "deliveries: rows to skip. Default 0"}}, "required": ["action"]}}
   ]
 }
