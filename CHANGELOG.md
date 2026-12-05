@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.13.37] - 2026-12-05
+
+- Sync the shared tool definitions with AlterLab
+
 ## [1.13.36] - 2026-12-03
 
 - Docs: hosted remote MCP option (`https://mcp.alterlab.io/mcp`, OAuth) and per-tool examples for Claude Code, Cursor and VS Code.
