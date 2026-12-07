@@ -1,0 +1,126 @@
+{
+  "_provenance": "Recorded 2026-12-07 from api.alterlab.io (production) with the internal production_testing identity; no customer data. Source: AlterLab #43313.",
+  "validation_422_invalid_enum": {
+    "status": 422,
+    "body": {
+      "detail": "Invalid request parameters",
+      "code": "validation_error",
+      "errors": [
+        {
+          "field": "body.mode",
+          "message": "Input should be 'auto', 'html', 'js', 'pdf' or 'ocr'",
+          "expected_type": "one of 'auto', 'html', 'js', 'pdf' or 'ocr'"
+        }
+      ],
+      "docs_url": "https://alterlab.io/docs/reference/error-codes"
+    }
+  },
+  "validation_422_missing_field": {
+    "status": 422,
+    "body": {
+      "detail": "Invalid request parameters",
+      "code": "validation_error",
+      "errors": [
+        {
+          "field": "body.url",
+          "message": "Field required",
+          "expected_type": "required field"
+        }
+      ],
+      "docs_url": "https://alterlab.io/docs/reference/error-codes"
+    }
+  },
+  "validation_422_invalid_url": {
+    "status": 422,
+    "body": {
+      "detail": "Invalid request parameters",
+      "code": "validation_error",
+      "errors": [
+        {
+          "field": "body.url",
+          "message": "Input should be a valid URL, relative URL without a base",
+          "expected_type": "URL string"
+        }
+      ],
+      "docs_url": "https://alterlab.io/docs/reference/error-codes"
+    }
+  },
+  "failed_scrape_422_sync": {
+    "status": 422,
+    "request_id": "9ddfc7871678435284991b2a193f4635",
+    "body": {
+      "detail": "anti_bot_blocked: The site challenged this attempt. No charge was applied. Wait about 60 seconds and resubmit. Nothing is retried automatically.",
+      "error": {
+        "error_code": "anti_bot_blocked",
+        "message": "The site challenged this attempt. No charge was applied. Wait about 60 seconds and resubmit. Nothing is retried automatically.",
+        "suggestion": "We could not retrieve content for this URL on this attempt. Retry, or contact support with the job id.",
+        "tier_failures": [
+          {
+            "tier": 3,
+            "status_code": 200,
+            "reason": "bot_detection",
+            "elapsed_ms": 1029
+          },
+          {
+            "tier": 3,
+            "status_code": 200,
+            "reason": "bot_detection",
+            "elapsed_ms": 2838
+          },
+          {
+            "tier": 3,
+            "status_code": 200,
+            "reason": "bot_detection",
+            "elapsed_ms": 2449
+          },
+          {
+            "tier": 3,
+            "status_code": 403,
+            "reason": "bot_detection",
+            "elapsed_ms": 1695
+          },
+          {
+            "tier": 3,
+            "status_code": 200,
+            "reason": "bot_detection",
+            "elapsed_ms": 1326
+          },
+          {
+            "tier": 4,
+            "status_code": 403,
+            "reason": "bot_detection",
+            "elapsed_ms": 16867
+          },
+          {
+            "tier": 4,
+            "status_code": 403,
+            "reason": "bot_detection",
+            "elapsed_ms": 18627
+          },
+          {
+            "tier": 4,
+            "status_code": 0,
+            "reason": "timeout",
+            "elapsed_ms": 26
+          }
+        ],
+        "next_action": {
+          "type": "wait",
+          "params": {
+            "retry_after": 60
+          },
+          "price_microcents": null,
+          "docs_url": "https://alterlab.io/docs/api",
+          "reason_class": "akamai",
+          "retry_with": null,
+          "estimated_cost_microcents": null,
+          "retry_after_s": null,
+          "action_url": null,
+          "retryable": true,
+          "charged": false,
+          "auto_retry": "none"
+        }
+      }
+    }
+  }
+}
