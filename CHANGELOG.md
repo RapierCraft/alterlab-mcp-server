@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.13.39] - 2026-12-07
+
+- Sync the shared tool definitions with AlterLab
+
 ## [1.13.38] - 2026-12-07
 
 - Errors: field-level validation messages, `next_action`, `hint`, `tier_failures`, `protection_type` and `request_id` now reach the agent; 402 separates balance from target blocks by code; removed the "cannot be scraped" copy.
