@@ -172,3 +172,46 @@ test("client: transient 503 with HTTP-date Retry-After retries then succeeds", a
     },
   );
 });
+
+// ---- Recorded production bodies (captured 2026-12-07, internal test identity) ----
+import { readFileSync } from "node:fs";
+const rec = JSON.parse(
+  readFileSync(new URL("./fixtures/prod-error-bodies.json", import.meta.url), "utf8"),
+);
+const fromRecorded = (k) => {
+  const f = rec[k];
+  const d = f.body?.detail;
+  return formatErrorResult({
+    status: f.status,
+    detail: typeof d === "string" ? d : JSON.stringify(d || f.body),
+    body: f.body,
+    requestId: f.request_id,
+  });
+};
+
+test("recorded: validation 422 (invalid enum) names the field and allowed values", () => {
+  const t = text(fromRecorded("validation_422_invalid_enum"));
+  assert.match(t, /mode/);
+  assert.match(t, /Input should be 'auto', 'html', 'js', 'pdf' or 'ocr'/);
+});
+
+test("recorded: validation 422 (missing field) names body.url", () => {
+  const t = text(fromRecorded("validation_422_missing_field"));
+  assert.match(t, /url/);
+  assert.match(t, /Field required/);
+});
+
+test("recorded: validation 422 (invalid url) carries the field message", () => {
+  const t = text(fromRecorded("validation_422_invalid_url"));
+  assert.match(t, /Input should be a valid URL/);
+});
+
+test("recorded: failed-scrape 422 keeps next_action, tier_failures, request_id", () => {
+  const t = text(fromRecorded("failed_scrape_422_sync"));
+  assert.match(t, /anti_bot_blocked|challenged this attempt/);
+  assert.match(t, /Next action: wait/);
+  assert.match(t, /retry_after/);
+  assert.match(t, /Tier failures:/);
+  assert.match(t, /Request ID: 9ddfc7871678435284991b2a193f4635/);
+  assert.doesNotMatch(t, /cannot be scraped/i);
+});
