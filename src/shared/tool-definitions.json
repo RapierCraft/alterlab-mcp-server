@@ -854,6 +854,144 @@
             },
             "description": "Browser actions run in order after the page loads, before content extraction and any screenshot or PDF capture. Requires a rendered page; render_js defaults to true when actions are given. Selectors are CSS, or XPath when prefixed with '//' or 'xpath='. Failed actions are skipped and the sequence continues. The response includes action_results, one entry per action with index, type, success, error, result (evaluate, extract, select) and screenshot_url (screenshot actions)."
           },
+          "screenshot_options": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Capture options (applied after the page loads; price unchanged). device: desktop|laptop|tablet|mobile preset; viewport {width,height}; device_scale_factor (retina, up to 4); full_page; selector (one element) or clip {x,y,width,height}, mutually exclusive; format png|jpeg|webp with quality 1-100 (jpeg/webp only); dark_mode; reduced_motion; omit_background (png/webp); block list of ads|trackers|chat_widgets; pdf {format A3|A4|A5|Legal|Letter|Tabloid, landscape, margin like 10mm, print_background} for generate_pdf.",
+            "properties": {
+              "device": {
+                "type": "string",
+                "enum": [
+                  "desktop",
+                  "laptop",
+                  "tablet",
+                  "mobile"
+                ]
+              },
+              "viewport": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 4096
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 4096
+                  }
+                },
+                "required": [
+                  "width",
+                  "height"
+                ]
+              },
+              "device_scale_factor": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 4
+              },
+              "full_page": {
+                "type": "boolean",
+                "default": true
+              },
+              "selector": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "clip": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4096
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4096
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ]
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "default": "png"
+              },
+              "quality": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "dark_mode": {
+                "type": "boolean"
+              },
+              "reduced_motion": {
+                "type": "boolean"
+              },
+              "omit_background": {
+                "type": "boolean"
+              },
+              "block": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ads",
+                    "trackers",
+                    "chat_widgets"
+                  ]
+                }
+              },
+              "pdf": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "A3",
+                      "A4",
+                      "A5",
+                      "Legal",
+                      "Letter",
+                      "Tabloid"
+                    ]
+                  },
+                  "landscape": {
+                    "type": "boolean"
+                  },
+                  "margin": {
+                    "type": "string",
+                    "pattern": "^\\d{1,3}(\\.\\d+)?(px|in|cm|mm)$"
+                  },
+                  "print_background": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
           "screenshot": {
             "type": "boolean",
             "description": "Capture a full-page screenshot after any actions (adds a small fee, uses a rendered page). The response includes screenshot_url."
@@ -980,7 +1118,7 @@
         "openWorldHint": true
       },
       "summary": "Capture a full-page PNG screenshot of any URL, including anti-bot-protected sites",
-      "description": "Get a full-page PNG image of one URL, rendered in a real headless browser, when you need to see the page rather than read its text. Use when layout, charts or visual proof matter; for text content use alterlab_scrape. Cost: $0.0007 per screenshot on direct egress, $0.0042 with a proxied browser (browser tier plus the $0.0002 screenshot add-on). Use wait_for to wait for an element and wait_until to control load timing. Pass actions (for example dismiss_consent or evaluate) to prepare the page; the screenshot is captured after they run and action_results is returned. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
+      "description": "Get a full-page PNG image of one URL, rendered in a real headless browser, when you need to see the page rather than read its text. Use when layout, charts or visual proof matter; for text content use alterlab_scrape. Cost: $0.0007 per screenshot on direct egress, $0.0042 with a proxied browser (browser tier plus the $0.0002 screenshot add-on). Use wait_for to wait for an element and wait_until to control load timing. Pass actions (for example dismiss_consent or evaluate) to prepare the page; the screenshot is captured after they run and action_results is returned. The response also carries capture_metadata (final_url, status_code, title, og_tags). Pass screenshot_delivery to also store the image in your own S3 bucket. Developers can embed renders without an API key through signed GET /v1/screenshot URLs. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1001,6 +1139,175 @@
             ],
             "description": "Wait until. Default: networkidle.",
             "default": "networkidle"
+          },
+          "screenshot_options": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Capture options (applied after the page loads; price unchanged). device: desktop|laptop|tablet|mobile preset; viewport {width,height}; device_scale_factor (retina, up to 4); full_page; selector (one element) or clip {x,y,width,height}, mutually exclusive; format png|jpeg|webp with quality 1-100 (jpeg/webp only); dark_mode; reduced_motion; omit_background (png/webp); block list of ads|trackers|chat_widgets; pdf {format A3|A4|A5|Legal|Letter|Tabloid, landscape, margin like 10mm, print_background} for generate_pdf.",
+            "properties": {
+              "device": {
+                "type": "string",
+                "enum": [
+                  "desktop",
+                  "laptop",
+                  "tablet",
+                  "mobile"
+                ]
+              },
+              "viewport": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 4096
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 4096
+                  }
+                },
+                "required": [
+                  "width",
+                  "height"
+                ]
+              },
+              "device_scale_factor": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 4
+              },
+              "full_page": {
+                "type": "boolean",
+                "default": true
+              },
+              "selector": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "clip": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4096
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4096
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ]
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "default": "png"
+              },
+              "quality": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "dark_mode": {
+                "type": "boolean"
+              },
+              "reduced_motion": {
+                "type": "boolean"
+              },
+              "omit_background": {
+                "type": "boolean"
+              },
+              "block": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ads",
+                    "trackers",
+                    "chat_widgets"
+                  ]
+                }
+              },
+              "pdf": {
+                "type": "object",
+                "properties": {
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "A3",
+                      "A4",
+                      "A5",
+                      "Legal",
+                      "Letter",
+                      "Tabloid"
+                    ]
+                  },
+                  "landscape": {
+                    "type": "boolean"
+                  },
+                  "margin": {
+                    "type": "string",
+                    "pattern": "^\\d{1,3}(\\.\\d+)?(px|in|cm|mm)$"
+                  },
+                  "print_background": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          "screenshot_delivery": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Also write the image to your own S3-compatible bucket. credentials_ref is the id of an active, validated S3 storage integration you own (credentials never travel in the request); optional bucket must equal the integration's bucket; optional prefix and key_template (segments of [A-Za-z0-9._-], {job_id}/{filename} allowed) set the object key. The outcome is returned as screenshot_delivery {status delivered|failed, key, bytes, error}.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["s3"]
+              },
+              "credentials_ref": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "bucket": {
+                "type": "string",
+                "maxLength": 63
+              },
+              "prefix": {
+                "type": "string"
+              },
+              "key_template": {
+                "type": "string"
+              }
+            },
+            "required": ["credentials_ref"]
+          },
+          "screenshot_media": {
+            "type": "string",
+            "enum": ["gif", "mp4"],
+            "description": "Capture a scrolling animated GIF or MP4 of the page, returned as media_url. Off unless the operator enables it and the price is approved; the API rejects it otherwise."
           },
           "actions": {
             "type": "array",
@@ -2868,7 +3175,7 @@
         "openWorldHint": false
       },
       "summary": "Create the AlterLab API key for this machine, if the user ticked 'Also create an API key' when approving the MCP connection",
-      "description": "Create one scoped, spend-capped API key (ALTERLAB_API_KEY) for the SDK and REST API on this machine. Works only when the user ticked \"Also create an API key for this machine\" on the OAuth approval screen, so no second approval is needed. Skip it if a key is already configured. The key is labeled with your client name, carries the same read/write permissions and daily spend cap as this connection (never billing), and is revocable from the dashboard. The plaintext is returned once: store it in the environment immediately without printing it. A repeat call returns key metadata only. Every response includes limits (rpm_write, rpm_read, concurrency, crawl_slots) and limits_url (GET /api/v1/usage/limits); size parallel requests to limits.concurrency. If it fails with a permission error, the box was not ticked: use alterlab_create_account instead. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
+      "description": "Create one scoped, spend-capped API key (ALTERLAB_API_KEY) for the SDK and REST API on this machine. The human-approved path is `alterlab login` (pip install alterlab; or `python -m alterlab login`): the user approves in a browser and the key is stored locally. This tool is the one-step shortcut; it works only when the user ticked \"Also create an API key for this machine\" on the OAuth approval screen. Skip it if a key is already configured. The key is labeled with your client name, carries the same read/write permissions and daily spend cap as this connection (never billing), and is revocable from the dashboard. The plaintext is returned once; a repeat call returns key metadata only. Every response includes limits (rpm_write, rpm_read, concurrency, crawl_slots) and limits_url (GET /api/v1/usage/limits); size parallel requests to limits.concurrency. If it fails with a permission error, the box was not ticked: the next_action points to `alterlab login`. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
       "inputSchema": {
         "type": "object",
         "properties": {}
@@ -2897,7 +3204,7 @@
           },
           "type": {
             "type": "string",
-            "description": "Optional comma list of content types: guide, api, blog, or docs, how-to, scrape, comparison, glossary, answers, changelog, pricing. Default: guide,api (blog is excluded unless you ask for it)."
+            "description": "Optional comma list of content types: guide, api, blog, or docs, how-to, scrape, comparison, glossary, answers, changelog, pricing. Default: !blog, every kind except blog (blog is excluded unless you ask for it)."
           },
           "limit": {
             "type": "integer",
@@ -3090,6 +3397,37 @@
           "since": {
             "type": "string",
             "description": "With action=usage_by_tag: only count requests at or after this ISO 8601 time."
+          }
+        }
+      }
+    },
+    {
+      "name": "alterlab_notices",
+      "title": "Account Notices",
+      "profiles": ["agent", "full"],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "summary": "Read account notices such as finished-batch summaries and mark them read",
+      "description": "Account notices addressed to you, for example a finished-batch summary counting only jobs that ended with a valid result. action=list (default) returns notices with is_dismissed; set unread_only=true for unread ones. action=mark_read marks one notice read by notice_id; an unread notice is emailed after 24 hours, a read one is not.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["list", "mark_read"],
+            "description": "list (default) or mark_read"
+          },
+          "unread_only": {
+            "type": "boolean",
+            "description": "With action=list: only unread notices."
+          },
+          "notice_id": {
+            "type": "string",
+            "description": "With action=mark_read: the notice id from list."
           }
         }
       }
