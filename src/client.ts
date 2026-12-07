@@ -1,5 +1,5 @@
 import { type Config } from "./config.js";
-import { type ApiError } from "./errors.js";
+import { type ApiError, computeRetryDelayMs, isTerminal429 } from "./errors.js";
 import {
   type BalanceResponse,
   type BalanceWarning,
@@ -36,8 +36,12 @@ import {
 
 // Read version from package.json at build time is complex with ESM,
 // so we hardcode it and keep in sync with package.json.
-const VERSION = "1.13.37";
+const VERSION = "1.13.38";
 const MAX_RETRIES = 2;
+/** Total time spent sleeping between retries never exceeds this. */
+const MAX_TOTAL_RETRY_WAIT_MS = 30_000;
+/** Default client-side request timeout; scrape calls extend it by their own `timeout`. */
+const DEFAULT_REQUEST_TIMEOUT_MS = 120_000;
 
 export class AlterLabClient {
   private apiKey: string;
@@ -107,6 +111,7 @@ export class AlterLabClient {
     path: string,
     body?: unknown,
     retryCount = 0,
+    waitedMs = 0,
   ): Promise<T> {
     const url = `${this.apiUrl}${path}`;
     const headers: Record<string, string> = {
@@ -116,41 +121,59 @@ export class AlterLabClient {
       "Content-Type": "application/json",
     };
 
+    const bodyTimeoutS =
+      body && typeof body === "object" && typeof (body as { timeout?: unknown }).timeout === "number"
+        ? (body as { timeout: number }).timeout
+        : 0;
+    const timeoutMs = Math.max(DEFAULT_REQUEST_TIMEOUT_MS, bodyTimeoutS * 1000 + 15_000);
+
     const response = await fetch(url, {
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
-    // Retry transient errors (429, 503) — NOT 504 (credits may be consumed)
-    if (
-      (response.status === 429 || response.status === 503) &&
-      retryCount < MAX_RETRIES
-    ) {
-      const retryAfter = response.headers.get("Retry-After");
-      const delay = retryAfter
-        ? parseInt(retryAfter, 10) * 1000
-        : Math.min(1000 * 2 ** retryCount, 8000);
-      await new Promise((resolve) => setTimeout(resolve, delay));
-      return this.request<T>(method, path, body, retryCount + 1);
+    // Retry transient errors (429, 503) - NOT 504 (credits may be consumed).
+    // Terminal 429s (spend limit, repeat-failure backoff) cannot succeed on retry.
+    if ((response.status === 429 || response.status === 503) && retryCount < MAX_RETRIES) {
+      const errorBody = await response
+        .clone()
+        .json()
+        .catch(() => undefined);
+      if (!(response.status === 429 && isTerminal429(errorBody))) {
+        const delay = computeRetryDelayMs(response.headers.get("Retry-After"), retryCount);
+        if (waitedMs + delay <= MAX_TOTAL_RETRY_WAIT_MS) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          return this.request<T>(method, path, body, retryCount + 1, waitedMs + delay);
+        }
+      }
     }
 
     if (!response.ok) {
-      // Still parse balance warning headers on error responses — the server may
+      // Still parse balance warning headers on error responses - the server may
       // send them even on 402/4xx to alert about the balance state.
       this.parseBalanceWarningHeaders(response);
 
+      let errorBody: unknown;
       let detail: string | undefined;
       try {
-        const errorBody = await response.json();
+        errorBody = await response.json();
+        const eb = errorBody as { detail?: unknown };
         detail =
-          typeof errorBody.detail === "string"
-            ? errorBody.detail
-            : JSON.stringify(errorBody.detail || errorBody);
+          typeof eb?.detail === "string"
+            ? eb.detail
+            : JSON.stringify(eb?.detail || errorBody);
       } catch {
         detail = response.statusText;
       }
-      const apiError: ApiError = { status: response.status, detail };
+      const apiError: ApiError = {
+        status: response.status,
+        detail,
+        body: errorBody,
+        requestId: response.headers.get("X-Request-ID") ?? undefined,
+        retryAfter: response.headers.get("Retry-After") ?? undefined,
+      };
       throw apiError;
     }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.38] - 2026-12-07
+
+- Errors: field-level validation messages, `next_action`, `hint`, `tier_failures`, `protection_type` and `request_id` now reach the agent; 402 separates balance from target blocks by code; removed the "cannot be scraped" copy.
+- Retries: parse both Retry-After forms, add jitter, cap total wait at 30s, never retry terminal 429s (`spend_limit_exceeded`, `repeat_failure_backoff`); 429 text keeps scope, limit and retry-after.
+- Requests now have a client-side timeout, and a timeout points at `alterlab_get_job` polling.
+
 ## [1.13.37] - 2026-12-05
 
 - Sync the shared tool definitions with AlterLab
