@@ -36,7 +36,7 @@ import {
 
 // Read version from package.json at build time is complex with ESM,
 // so we hardcode it and keep in sync with package.json.
-const VERSION = "1.13.39";
+const VERSION = "1.13.40";
 const MAX_RETRIES = 2;
 /** Total time spent sleeping between retries never exceeds this. */
 const MAX_TOTAL_RETRY_WAIT_MS = 30_000;

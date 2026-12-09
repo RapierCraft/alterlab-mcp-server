@@ -1,7 +1,8 @@
 {
   "name": "alterlab-mcp-server",
   "mcpName": "io.alterlab/mcp-server",
-  "version": "1.13.39",
+  "version": "1.13.40",
+  "homepage": "https://alterlab.io/?utm_source=npm&utm_medium=package&utm_campaign=ecosystem",
   "description": "MCP server for web scraping, structured data extraction, and screenshots \u2014 give Claude, Cursor, Windsurf, and AI agents the ability to scrape any website with automatic anti-bot bypass",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
