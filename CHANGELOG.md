@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.13.40] - 2026-12-09
+
+- npm package homepage points at alterlab.io instead of the GitHub README, so auto-ingested directory listings link to the product.
+
 ## [1.13.39] - 2026-12-07
 
 - Sync the shared tool definitions with AlterLab
