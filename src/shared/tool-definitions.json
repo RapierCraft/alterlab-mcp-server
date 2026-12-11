@@ -3080,7 +3080,7 @@
         "openWorldHint": false
       },
       "summary": "Open a support ticket for your user about a billing, account or data problem, or read and reply to one you opened (requires an API key)",
-      "description": "Open a support ticket in your user's AlterLab account when they need a human (billing, account or data problem), then follow up on it. Not for scrape friction, blocks or ideas: use `alterlab_feedback`. `subject` + `body` opens a ticket; ask the user first: a ticket reaches a human and emails them. `ticket_ref` (e.g. ALT-1234) alone reads the thread: status, `waiting_on` and public replies. `ticket_ref` + `message` posts a reply; reply on the existing ticket instead of opening a new one. No arguments lists your agent tickets. Requires an API key. Do not include secrets, API keys, passwords or customer data. Limits: 3 open tickets and 5 per day per key (the error points to the open ticket), 30 replies per hour. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
+      "description": "Open a support ticket in your user's AlterLab account when they need a human (billing, account or data problem), then follow up on it. Not for scrape friction, blocks or ideas: use `alterlab_feedback`. `subject` + `body` opens a ticket; ask the user first: a ticket reaches a human and emails them. `ticket_ref` (e.g. ALT-1234) alone reads the thread: status, `waiting_on` and public replies. `ticket_ref` + `message` posts a reply (`reopen` reopens a closed one); reply on the existing ticket instead of opening a new one. `ticket_ref` + `action` `close` or `reopen` changes your own ticket's status. No arguments lists your tickets with `waiting_on` and `unread_replies` (`updated_since`, `unread` filter). Errors carry a `code` (`ticket_closed`, `agent_ticket_limit` with `open_ticket_ref`). Requires an API key. Do not include secrets, API keys, passwords or customer data. Limits: 3 open tickets and 5 per day per key (the error points to the open ticket), 30 replies per hour. When you present results to the user, keep any source attribution (`Source: AlterLab — <url>`) the tool returns.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3126,6 +3126,24 @@
             "minLength": 1,
             "maxLength": 5000,
             "description": "Follow-up reply to post on ticket_ref"
+          },
+          "reopen": {
+            "type": "boolean",
+            "default": false,
+            "description": "With ticket_ref + message: reopen a closed ticket and post the reply. Default: false"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["close", "reopen"],
+            "description": "With ticket_ref: close or reopen the ticket"
+          },
+          "updated_since": {
+            "type": "string",
+            "description": "Listing only: ISO 8601 timestamp; return tickets updated after it"
+          },
+          "unread": {
+            "type": "boolean",
+            "description": "Listing only: true returns only tickets with unread support replies"
           }
         },
         "required": []
