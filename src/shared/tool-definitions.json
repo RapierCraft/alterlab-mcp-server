@@ -2773,8 +2773,8 @@
         "idempotentHint": false,
         "openWorldHint": true
       },
-      "summary": "Get question and long-tail keyword ideas for a seed from autocomplete (People Also Ask and related searches are best-effort and currently return nothing)",
-      "description": "Fan out a seed keyword across autocomplete (seed + a-z + who/what/how/why/best/vs), People Also Ask and related searches, and get deduplicated ideas, each with source, question flag, intent (question, commercial, navigational, informational) and a 0-1 relevance score. volume is always null: there is no search-volume data, and the score is relevance (frequency across sources and positions), not volume. Billed per successful call; set quote_only=true to get the price first without running anything. Results are cached 7 days per seed, country and language and a cache hit costs half the quote.",
+      "summary": "Get question and long-tail keyword ideas for a seed from autocomplete (People Also Ask and related searches are opt-in, best-effort and currently return nothing)",
+      "description": "Fan out a seed keyword across autocomplete (seed + a-z + who/what/how/why/best/vs) and get deduplicated ideas, each with source, question flag, intent (question, commercial, navigational, informational) and a 0-1 relevance score. volume is always null: there is no search-volume data, and the score is relevance (frequency across sources and positions), not volume. People Also Ask (paa) and related searches (related) are opt-in via sources, best-effort, and currently return nothing; an empty call is refunded. Billed per successful call; set quote_only=true to get the price first without running anything. Results are cached 7 days per seed, country and language and a cache hit costs half the quote.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2807,7 +2807,7 @@
               "enum": ["autocomplete", "paa", "related"]
             },
             "minItems": 1,
-            "description": "Sources to use. Default: all three."
+            "description": "Sources to use. Default: [\"autocomplete\"]. paa and related are opt-in, best-effort and currently return nothing."
           },
           "quote_only": {
             "type": "boolean",
