@@ -29,8 +29,11 @@ export const simpleBatchSchema = z.object({
     ),
   use_proxy: z
     .boolean()
-    .default(false)
-    .describe("Route all requests through premium proxy (+$0.0002/req)."),
+    .optional()
+    .describe(
+      "Route all requests through premium proxy (+$0.0002/req). Omit to let AlterLab choose the route; " +
+        "false forbids proxies, so protected sites are likely to block the request.",
+    ),
   timeout: z
     .number()
     .int()
@@ -101,7 +104,8 @@ export async function handleSimpleBatch(
         timeout,
         advanced: {
           render_js,
-          use_proxy,
+          // Omitted lets the platform pick the route; an explicit false bans every proxy.
+          ...(use_proxy !== undefined ? { use_proxy } : {}),
           markdown: formats.includes("markdown"),
           scroll_to_load: false,
           scroll_count: 3,

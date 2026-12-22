@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- `alterlab_batch_scrape`: an omitted `use_proxy` is no longer sent as `false`, which forbade proxies and made protected sites fail. `use_proxy` has no schema default in any tool; an explicit `false` is still honoured.
+
 ## [1.13.42] - 2026-12-17
 
 - Sync the shared tool definitions with AlterLab
