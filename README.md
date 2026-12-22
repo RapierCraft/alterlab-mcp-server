@@ -12,16 +12,15 @@
   <a href="https://www.npmjs.com/package/alterlab-mcp-server"><img src="https://img.shields.io/npm/v/alterlab-mcp-server.svg" alt="npm version" /></a>
   <a href="https://www.npmjs.com/package/alterlab-mcp-server"><img src="https://img.shields.io/npm/dm/alterlab-mcp-server.svg" alt="npm downloads" /></a>
   <a href="https://github.com/RapierCraft/alterlab-mcp-server/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/alterlab-mcp-server.svg" alt="license" /></a>
-  <a href="https://smithery.ai/server/alterlab-mcp-server"><img src="https://smithery.ai/badge/alterlab-mcp-server" alt="Smithery" /></a>
 </p>
 
 <p align="center">
-  <a href="https://cursor.com/en/install-mcp?name=alterlab&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImFsdGVybGFiLW1jcC1zZXJ2ZXJAbGF0ZXN0Il0sImVudiI6eyJBTFRFUkxBQl9BUElfS0VZIjoiWU9VUl9BUElfS0VZIn19"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Install in Cursor" height="28" /></a>
-  <a href="https://insiders.vscode.dev/redirect/mcp/install?name=alterlab&config=%7B%22name%22%3A%22alterlab%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22alterlab-mcp-server%40latest%22%5D%2C%22env%22%3A%7B%22ALTERLAB_API_KEY%22%3A%22%24%7Binput%3Aalterlab_api_key%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22alterlab_api_key%22%2C%22description%22%3A%22AlterLab%20API%20key%22%2C%22password%22%3Atrue%7D%5D"><img src="https://img.shields.io/badge/Install_in_VS_Code-0098FF?logo=visualstudiocode&logoColor=white" alt="Install in VS Code" height="28" /></a>
+  <a href="https://cursor.com/en/install-mcp?name=alterlab&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImFsdGVybGFiLW1jcC1zZXJ2ZXJAbGF0ZXN0Il19"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Install in Cursor" height="28" /></a>
+  <a href="https://insiders.vscode.dev/redirect/mcp/install?name=alterlab&config=%7B%22name%22%3A%22alterlab%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22alterlab-mcp-server%40latest%22%5D%7D"><img src="https://img.shields.io/badge/Install_in_VS_Code-0098FF?logo=visualstudiocode&logoColor=white" alt="Install in VS Code" height="28" /></a>
 </p>
 
 <p align="center">
-  <a href="https://app.alterlab.io/signin?redirect=/dashboard/keys&source=mcp&utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server"><strong>Get Started Free &rarr;</strong></a> &nbsp; $1 free balance on signup &mdash; up to 5,000 scrapes.
+  <a href="https://alterlab.io/signup?utm_source=npm&utm_medium=readme&utm_campaign=mcp-server"><strong>Get Started Free &rarr;</strong></a> &nbsp; $1 free balance on signup &mdash; up to 5,000 scrapes.
 </p>
 
 ---
@@ -34,17 +33,11 @@
 claude mcp add alterlab -- npx -y alterlab-mcp-server@latest
 ```
 
-Then set your API key: `export ALTERLAB_API_KEY=sk_live_...` or add it to `.claude.json` (see [full setup](#install-in-claude-desktop--claude-code) below).
+No API key needed to start: ask for a page and approve the link it returns (see [Sign in](#sign-in) below).
 
 ### Cursor
 
 Click the **Install in Cursor** badge above, or add the server to `.cursor/mcp.json` (see [full config](#install-in-cursor) below).
-
-### Smithery
-
-```bash
-npx -y @smithery/cli install alterlab-mcp-server --client claude
-```
 
 ### Remote (no install, OAuth)
 
@@ -100,10 +93,7 @@ Add to your Claude config file (`~/.claude.json` for Claude Code, or Settings fo
   "mcpServers": {
     "alterlab": {
       "command": "npx",
-      "args": ["-y", "alterlab-mcp-server@latest"],
-      "env": {
-        "ALTERLAB_API_KEY": "sk_live_your_key_here"
-      }
+      "args": ["-y", "alterlab-mcp-server@latest"]
     }
   }
 }
@@ -118,10 +108,7 @@ Add to `.cursor/mcp.json` in your project root:
   "mcpServers": {
     "alterlab": {
       "command": "npx",
-      "args": ["-y", "alterlab-mcp-server@latest"],
-      "env": {
-        "ALTERLAB_API_KEY": "sk_live_your_key_here"
-      }
+      "args": ["-y", "alterlab-mcp-server@latest"]
     }
   }
 }
@@ -136,26 +123,23 @@ Add to Windsurf MCP settings (`~/.codeium/windsurf/mcp_config.json`):
   "mcpServers": {
     "alterlab": {
       "command": "npx",
-      "args": ["-y", "alterlab-mcp-server@latest"],
-      "env": {
-        "ALTERLAB_API_KEY": "sk_live_your_key_here"
-      }
+      "args": ["-y", "alterlab-mcp-server@latest"]
     }
   }
 }
 ```
 
-### Install via Smithery
+### Sign in
 
-```bash
-npx -y @smithery/cli install alterlab-mcp-server --client claude
-```
+The server starts without an API key. The first time a tool is called it returns a link and a short code:
 
-### Get Your API Key
+1. Open the link and sign in, or [create a free account](https://alterlab.io/signup?utm_source=npm&utm_medium=readme&utm_campaign=mcp-server) ($1 free balance on signup)
+2. Check the code matches and click **Approve**
+3. Ask again. The key is picked up without restarting your client
 
-1. [Sign up free](https://app.alterlab.io/signin?redirect=/dashboard/keys&source=mcp&utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server) &mdash; $1 free balance on signup
-2. Go to **Dashboard &rarr; API Keys** and copy your key
-3. Paste it into the `ALTERLAB_API_KEY` field in your MCP config
+The key is saved to `~/.alterlab/config.json` (readable only by you) and is never shown in the chat. It can run scrapes on your account, has a daily spend cap, cannot manage billing, and you can revoke it from the dashboard.
+
+To use a key you already have, set `ALTERLAB_API_KEY` in the server's `env` in your MCP config.
 
 ---
 
@@ -455,7 +439,7 @@ No subscriptions. No monthly minimums. Add balance and use it whenever you need 
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `ALTERLAB_API_KEY` | Yes | &mdash; | Your API key ([get one free](https://app.alterlab.io/signin?redirect=/dashboard/keys&source=mcp&utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server)) |
+| `ALTERLAB_API_KEY` | No | &mdash; | Your API key. Without it, you [sign in](#sign-in) by browser approval ([create a free account](https://alterlab.io/signup?utm_source=npm&utm_medium=readme&utm_campaign=mcp-server)) |
 | `ALTERLAB_API_URL` | No | `https://api.alterlab.io` | API base URL (for self-hosted or development) |
 
 ---
@@ -464,7 +448,7 @@ No subscriptions. No monthly minimums. Add balance and use it whenever you need 
 
 ### How do I add web scraping to Claude, Cursor, or Windsurf?
 
-Install the AlterLab MCP server. For Claude Code, run `claude mcp add alterlab -- npx -y alterlab-mcp-server@latest` and set your `ALTERLAB_API_KEY`. For Claude Desktop, Cursor, or Windsurf, add the JSON config block to your MCP settings file. Once configured, your AI assistant can scrape any URL, extract structured data, and take screenshots directly in conversation.
+Install the AlterLab MCP server. For Claude Code, run `claude mcp add alterlab -- npx -y alterlab-mcp-server@latest` and approve the sign-in link on first use. For Claude Desktop, Cursor, or Windsurf, add the JSON config block to your MCP settings file. Once configured, your AI assistant can scrape any URL, extract structured data, and take screenshots directly in conversation.
 
 ### Can Claude scrape websites that are behind Cloudflare or anti-bot protection?
 
@@ -472,7 +456,7 @@ Yes. AlterLab automatically handles Cloudflare, DataDome, PerimeterX, Akamai, an
 
 ### What is an MCP server and how does it work with Claude?
 
-MCP (Model Context Protocol) is Anthropic's open standard for connecting AI assistants to external tools and data sources. An MCP server is a small program that exposes tools &mdash; like web scraping &mdash; that Claude, Cursor, or Windsurf can call during a conversation. The AlterLab MCP server gives your AI assistant 23 tools: scrape, extract, screenshot, crawl, search, map, batch scraping, session management, beta features, and more.
+MCP (Model Context Protocol) is Anthropic's open standard for connecting AI assistants to external tools and data sources. An MCP server is a small program that exposes tools &mdash; like web scraping &mdash; that Claude, Cursor, or Windsurf can call during a conversation. The AlterLab MCP server gives your AI assistant 26 tools: scrape, extract, screenshot, crawl, search, map, batch scraping, session management, beta features, and more.
 
 ### How is AlterLab different from Firecrawl, ScrapingBee, or Apify MCP servers?
 
@@ -510,7 +494,7 @@ The MCP server returns helpful error messages with suggested next actions:
 
 | Error | What Happens | Suggested Action |
 |---|---|---|
-| **401** Unauthorized | Invalid API key | Check `ALTERLAB_API_KEY` is set correctly |
+| **401** Unauthorized | Invalid API key | Check `ALTERLAB_API_KEY`, or remove it to sign in by browser approval |
 | **402** Insufficient Credits | Balance too low | Run `alterlab_check_balance`, add funds |
 | **403** Forbidden | Site blocked the request | Try `render_js: true` + `use_proxy: true` |
 | **429** Rate Limited | Too many requests | Automatic retry with backoff |
@@ -556,8 +540,8 @@ npm run build
 
 ## Support
 
-- [API Documentation](https://docs.alterlab.io/api?utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server)
-- [Dashboard & API Keys](https://app.alterlab.io/dashboard?utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server)
+- [API Documentation](https://alterlab.io/docs/api/rest?utm_source=npm&utm_medium=readme&utm_campaign=mcp-server)
+- [Dashboard & API Keys](https://alterlab.io/dashboard/api-keys?utm_source=npm&utm_medium=readme&utm_campaign=mcp-server)
 - [GitHub Issues](https://github.com/RapierCraft/alterlab-mcp-server/issues)
 - [support@alterlab.io](mailto:support@alterlab.io)
 

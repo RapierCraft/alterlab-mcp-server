@@ -33,7 +33,7 @@ This project adheres to the [Contributor Covenant Code of Conduct](CODE_OF_CONDU
 - **Node.js** 18 or later (`node --version`)
 - **npm** 8 or later (comes with Node.js)
 - **Git**
-- An **AlterLab API key** for integration testing — get one free at [app.alterlab.io/signin](https://app.alterlab.io/signin). New accounts receive $1 free balance (up to 5,000 scrapes).
+- An **AlterLab API key** for integration testing — get one free at [alterlab.io/signup](https://alterlab.io/signup?utm_source=github&utm_medium=readme&utm_campaign=mcp-server). New accounts receive $1 free balance (up to 5,000 scrapes).
 
 ### Fork and Clone
 
@@ -219,6 +219,6 @@ For questions about the AlterLab API itself (authentication, billing, scraping b
 
 ## API Key for Testing
 
-Most tool changes require a live API key to verify behavior against the real AlterLab backend. Sign up at [app.alterlab.io/signin](https://app.alterlab.io/signin) to get $1 free balance — enough for thousands of test scrapes at the cheapest tiers.
+Most tool changes require a live API key to verify behavior against the real AlterLab backend. Sign up at [alterlab.io/signup](https://alterlab.io/signup?utm_source=github&utm_medium=readme&utm_campaign=mcp-server) to get $1 free balance — enough for thousands of test scrapes at the cheapest tiers.
 
 If you are fixing a bug that does not require live API calls (e.g., input validation, error message formatting, TypeScript types), you do not need an API key.

@@ -1,4 +1,5 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { API_KEYS_URL, BILLING_URL } from "./links.js";
 
 export interface ApiError {
   status: number;
@@ -227,8 +228,9 @@ export function formatErrorResult(
     case 401:
       return reply(
         "Authentication failed: Invalid API key.\n\n" +
-          "Check that ALTERLAB_API_KEY is set correctly.\n" +
-          "Get a new key at: https://alterlab.io/dashboard/api-keys",
+          "Check that ALTERLAB_API_KEY is set correctly, or remove it and delete " +
+          "~/.alterlab/config.json to sign in by browser approval.\n" +
+          `Get a new key at: ${API_KEYS_URL}`,
       );
 
     case 402: {
@@ -237,7 +239,7 @@ export function formatErrorResult(
           `Insufficient balance${url}: ${detail}\n\n` +
             "Suggested actions:\n" +
             "- Use `alterlab_check_balance` to see your current balance\n" +
-            "- Add funds at: https://alterlab.io/dashboard/billing\n" +
+            `- Add funds at: ${BILLING_URL}\n` +
             "- Use `alterlab_estimate_cost` to check costs before scraping",
         );
       }

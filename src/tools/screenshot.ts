@@ -3,7 +3,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { AlterLabClient } from "../client.js";
 import { type ApiError, formatErrorResult } from "../errors.js";
 import { TIER_NAMES } from "../types.js";
-import { formatAsyncScrapeAccepted, formatBalanceWarning } from "../format.js";
+import { formatAsyncScrapeAccepted, isAsyncAccepted, formatBalanceWarning } from "../format.js";
 import { compact, locationSchema } from "./common.js";
 
 export const screenshotSchema = z.object({
@@ -78,7 +78,7 @@ export async function handleScreenshot(
       }),
     });
 
-    if (!response.billing) {
+    if (isAsyncAccepted(response)) {
       // 202: the render outlived the synchronous wait window.
       return {
         content: [{ type: "text", text: formatAsyncScrapeAccepted(response as never) }],

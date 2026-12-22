@@ -1,3 +1,4 @@
+import { BILLING_URL } from "../links.js";
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { AlterLabClient } from "../client.js";
@@ -37,7 +38,7 @@ function formatUsageResponse(usage: UsageResponse): string {
   parts.push(`- Entitlement source: ${usage.entitlement_source}`);
   parts.push(`- Period: ${usage.period_start} to ${usage.period_end}`);
 
-  parts.push("\nAdd funds: https://alterlab.io/dashboard/billing");
+  parts.push(`\nAdd funds: ${BILLING_URL}`);
 
   return parts.join("\n");
 }

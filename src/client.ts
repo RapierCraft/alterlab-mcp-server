@@ -36,7 +36,7 @@ import {
 
 // Read version from package.json at build time is complex with ESM,
 // so we hardcode it and keep in sync with package.json.
-const VERSION = "1.13.42";
+export const VERSION = "1.13.42";
 const MAX_RETRIES = 2;
 /** Total time spent sleeping between retries never exceeds this. */
 const MAX_TOTAL_RETRY_WAIT_MS = 30_000;
@@ -44,7 +44,8 @@ const MAX_TOTAL_RETRY_WAIT_MS = 30_000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 120_000;
 
 export class AlterLabClient {
-  private apiKey: string;
+  /** Read on every request: the key can arrive after startup (see signup.ts). */
+  private config: Config;
   private apiUrl: string;
   private userAgent: string;
   private sourceHeader: string;
@@ -57,7 +58,7 @@ export class AlterLabClient {
   private _lastBalanceWarning: BalanceWarning | null = null;
 
   constructor(config: Config) {
-    this.apiKey = config.apiKey;
+    this.config = config;
     this.apiUrl = config.apiUrl;
     this.userAgent = `alterlab-mcp-server/${VERSION}`;
     this.sourceHeader = `mcp-server/${VERSION}`;
@@ -115,7 +116,7 @@ export class AlterLabClient {
   ): Promise<T> {
     const url = `${this.apiUrl}${path}`;
     const headers: Record<string, string> = {
-      "X-API-Key": this.apiKey,
+      "X-API-Key": this.config.apiKey,
       "User-Agent": this.userAgent,
       "X-AlterLab-Source": this.sourceHeader,
       "Content-Type": "application/json",
@@ -187,7 +188,9 @@ export class AlterLabClient {
     return this.request<UnifiedScrapeResponse>(
       "POST",
       "/api/v1/scrape",
-      params,
+      // Without this the API sends MCP callers a compact body that drops
+      // screenshot_url, pdf_url, title, extraction and truncation details.
+      { response: "full", ...params },
     );
   }
 
@@ -370,7 +373,7 @@ export class AlterLabClient {
 
     const response = await fetch(fullUrl, {
       headers: {
-        "X-API-Key": this.apiKey,
+        "X-API-Key": this.config.apiKey,
         "User-Agent": this.userAgent,
         "X-AlterLab-Source": this.sourceHeader,
       },

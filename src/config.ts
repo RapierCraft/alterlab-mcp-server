@@ -52,6 +52,8 @@ export function saveConfigToFile(apiKey: string): void {
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const content = JSON.stringify({ apiKey, apiUrl: getApiUrl() }, null, 2);
   fs.writeFileSync(CONFIG_FILE_PATH, content, { encoding: "utf-8", mode: 0o600 });
+  // `mode` only applies to a new file; tighten one that already existed.
+  fs.chmodSync(CONFIG_FILE_PATH, 0o600);
 }
 
 /**

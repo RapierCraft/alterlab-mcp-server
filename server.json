@@ -20,8 +20,8 @@
       "environment_variables": [
         {
           "name": "ALTERLAB_API_KEY",
-          "description": "Your AlterLab API key (starts with sk_live_). Get one at https://alterlab.io",
-          "required": true,
+          "description": "Your AlterLab API key (starts with sk_live_). Optional: without it the first tool call returns a browser approval link. Get one at https://alterlab.io/signup?utm_source=mcp&utm_medium=sdk",
+          "required": false,
           "is_secret": true
         },
         {
