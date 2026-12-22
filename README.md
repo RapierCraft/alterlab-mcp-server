@@ -264,7 +264,7 @@ Check how much a scrape will cost before running it. Returns the predicted tier,
 | `mode` | enum | `auto` | Scraping mode |
 | `method` | `GET` \| `POST` | `GET` | POST costs 1.5x |
 | `render_js` | boolean \| `"auto"` | `false` | Include JS rendering cost |
-| `use_proxy`, `use_own_proxy` | boolean | `false` | Include proxy cost / BYOP discount |
+| `use_proxy`, `use_own_proxy` | boolean | &mdash; | Include proxy cost / BYOP discount |
 | `screenshot`, `generate_pdf`, `ocr` | boolean | &mdash; | Include add-on cost |
 
 ### `alterlab_get_job` &mdash; Fetch an Async Job

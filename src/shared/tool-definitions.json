@@ -155,8 +155,7 @@
           },
           "use_proxy": {
             "type": "boolean",
-            "default": false,
-            "description": "Route through a premium proxy. Default: false."
+            "description": "Route through a premium proxy. Omit to let AlterLab choose the route; false forbids proxies, so protected sites are likely to block the request."
           },
           "proxy_country": {
             "type": "string",
@@ -2034,8 +2033,7 @@
           },
           "use_proxy": {
             "type": "boolean",
-            "default": false,
-            "description": "Route through a premium proxy. Default: false."
+            "description": "Route through a premium proxy. Omit to let AlterLab choose the route; false forbids proxies, so protected sites are likely to block the request."
           },
           "max_concurrency": {
             "type": "integer",
@@ -2453,8 +2451,7 @@
           },
           "use_proxy": {
             "type": "boolean",
-            "default": false,
-            "description": "Route through a premium proxy. Default: false."
+            "description": "Route through a premium proxy. Omit to let AlterLab choose the route; false forbids proxies, so protected sites are likely to block the request."
           },
           "timeout": {
             "type": "integer",
@@ -2616,8 +2613,7 @@
           },
           "use_proxy": {
             "type": "boolean",
-            "description": "Route through a premium proxy. Default: false.",
-            "default": false
+            "description": "Route through a premium proxy. Omit to let AlterLab choose the route; false forbids proxies, so protected sites are likely to block the request."
           }
         },
         "required": [

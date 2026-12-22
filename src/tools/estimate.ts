@@ -28,7 +28,7 @@ export const estimateSchema = z.object({
     ),
   use_proxy: z
     .boolean()
-    .default(false)
+    .optional()
     .describe("Include premium proxy cost (+$0.0002)"),
   use_own_proxy: z
     .boolean()
