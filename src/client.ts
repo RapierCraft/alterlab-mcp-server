@@ -188,7 +188,9 @@ export class AlterLabClient {
     return this.request<UnifiedScrapeResponse>(
       "POST",
       "/api/v1/scrape",
-      params,
+      // Without this the API sends MCP callers a compact body that drops
+      // screenshot_url, pdf_url, title, extraction and truncation details.
+      { response: "full", ...params },
     );
   }
 

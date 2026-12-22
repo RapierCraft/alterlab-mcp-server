@@ -11,6 +11,7 @@
 
 - Sign-up and dashboard links no longer point to `app.alterlab.io`, which does not resolve (#793).
 - Removed the Smithery badge and install command (there is no listing).
+- `alterlab_scrape` and `alterlab_batch_scrape` return the page content again: the API's compact agent response (no `billing`) was reported as an async job. The server now requests the full response, so `alterlab_screenshot` gets its `screenshot_url`.
 
 ## [1.13.42] - 2026-12-17
 

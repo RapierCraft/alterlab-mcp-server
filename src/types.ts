@@ -87,6 +87,8 @@ export interface EmbeddingsConfig {
 
 export interface UnifiedScrapeRequest {
   url: string;
+  /** Response shape. The client asks for 'full'; the API defaults MCP callers to 'minimal'. */
+  response?: "full" | "minimal";
   mode?: "auto" | "html" | "js" | "pdf" | "ocr";
   method?: "GET" | "POST";
   body?: string;
@@ -637,6 +639,29 @@ export interface UnifiedScrapeResponse {
   billing: BillingDetails;
   extraction_method?: string;
   version?: string;
+  suggestions?: ScrapeSuggestion[];
+}
+
+/**
+ * The compact 200 body the API gives agent callers (`response: "minimal"`,
+ * the default for `X-AlterLab-Source: mcp-server`). It has no `billing`.
+ */
+export interface CompactScrapeResponse {
+  url: string;
+  status: number;
+  content: string | Record<string, unknown> | null;
+  cost: { credits: number | null; tier: string | null };
+  warnings: (string | Record<string, unknown>)[];
+  job_id?: string;
+  suggestions?: ScrapeSuggestion[];
+}
+
+/** Recurring-use next step attached to some successful scrapes. */
+export interface ScrapeSuggestion {
+  reason: string;
+  tool?: string | null;
+  endpoint: string;
+  create: Record<string, unknown>;
 }
 
 /** Body of GET /api/v1/jobs/{job_id} (untyped in the OpenAPI spec). */

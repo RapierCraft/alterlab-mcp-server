@@ -8,7 +8,9 @@ import {
   type BetaFeatureMyResponse,
   type BetaFeatureToggleResponse,
   type AsyncScrapeAccepted,
+  type CompactScrapeResponse,
   type CostEstimate,
+  type ScrapeSuggestion,
   type SessionCreateResponse,
   type SessionDetailResponse,
   type SessionListResponse,
@@ -17,38 +19,16 @@ import {
 } from "./types.js";
 
 /**
- * Format a scrape response as LLM-optimized markdown.
- * Returns primary content + a compact metadata footer.
+ * A 202 (async job, or sync request downgraded past the ~85s wait window)
+ * carries a job_id and no content. A missing `billing` does not mean async.
  */
-export function formatScrapeResponse(response: UnifiedScrapeResponse): string {
-  const parts: string[] = [];
+export function isAsyncAccepted(response: object): boolean {
+  const r = response as { job_id?: unknown; content?: unknown };
+  return Boolean(r.job_id) && r.content === undefined;
+}
 
-  // A 202 (async job, or sync request downgraded past the ~85s wait window)
-  // carries a job_id but no content or billing — point the caller at the job.
-  if (!response.billing) {
-    return formatAsyncScrapeAccepted(response as unknown as AsyncScrapeAccepted);
-  }
-
-  // Title
-  if (response.title) {
-    parts.push(`# ${response.title}\n`);
-  }
-
-  // Schema-extracted data takes priority when extraction_schema was used.
-  // When filtered_content is present, content.json contains the same data (API mirrors it
-  // there per #19899) — skip the json branch below to avoid double-displaying it.
-  const hasFilteredContent = Boolean(response.filtered_content);
-  if (hasFilteredContent) {
-    parts.push(
-      "## Extracted Data\n\n" +
-        "```json\n" +
-        JSON.stringify(response.filtered_content, null, 2) +
-        "\n```",
-    );
-  }
-
+function appendContent(parts: string[], content: unknown, hasFilteredContent: boolean): void {
   // Main content — prefer markdown format from multi-format response
-  const content = response.content;
   if (typeof content === "object" && content !== null) {
     const contentMap = content as Record<string, string>;
     if (contentMap.markdown) {
@@ -79,6 +59,74 @@ export function formatScrapeResponse(response: UnifiedScrapeResponse): string {
   } else if (typeof content === "string") {
     parts.push(content);
   }
+}
+
+function appendSuggestions(parts: string[], suggestions?: ScrapeSuggestion[]): void {
+  for (const s of suggestions ?? []) {
+    const via = s.tool ? `\`${s.tool}\`` : `\`${s.endpoint}\``;
+    parts.push(`Next step: ${s.reason} Use ${via} with ${JSON.stringify(s.create)}`);
+  }
+}
+
+/** Format the compact agent body: content, warnings, next step and a footer. */
+function formatCompactScrapeResponse(response: CompactScrapeResponse): string {
+  const parts: string[] = [];
+  appendContent(parts, response.content, false);
+
+  const { tier, credits } = response.cost ?? {};
+  const footer = [`Source: ${response.url}`, `Status: ${response.status}`];
+  if (tier) footer.push(`Tier: ${TIER_NAMES[tier] || tier} (${TIER_PRICES[tier] || "unknown"}/req)`);
+  if (credits !== undefined && credits !== null) footer.push(`Cost: ${credits} credits`);
+  if (response.job_id) footer.push(`Job: ${response.job_id}`);
+  parts.push("\n---\n" + footer.join(" | "));
+
+  for (const w of response.warnings ?? []) {
+    if (typeof w === "string") {
+      parts.push(`Warning: ${w}`);
+    } else {
+      const text = w.reason ?? w.message;
+      const code = w.code ? ` (code: ${String(w.code)})` : "";
+      parts.push(`Warning: ${text ? String(text) + code : JSON.stringify(w)}`);
+    }
+  }
+  appendSuggestions(parts, response.suggestions);
+
+  return parts.join("\n");
+}
+
+/**
+ * Format a scrape response as LLM-optimized markdown.
+ * Returns primary content + a compact metadata footer.
+ */
+export function formatScrapeResponse(response: UnifiedScrapeResponse): string {
+  const parts: string[] = [];
+
+  if (isAsyncAccepted(response)) {
+    return formatAsyncScrapeAccepted(response as unknown as AsyncScrapeAccepted);
+  }
+  if (!response.billing) {
+    return formatCompactScrapeResponse(response as unknown as CompactScrapeResponse);
+  }
+
+  // Title
+  if (response.title) {
+    parts.push(`# ${response.title}\n`);
+  }
+
+  // Schema-extracted data takes priority when extraction_schema was used.
+  // When filtered_content is present, content.json contains the same data (API mirrors it
+  // there per #19899) — skip the json branch below to avoid double-displaying it.
+  const hasFilteredContent = Boolean(response.filtered_content);
+  if (hasFilteredContent) {
+    parts.push(
+      "## Extracted Data\n\n" +
+        "```json\n" +
+        JSON.stringify(response.filtered_content, null, 2) +
+        "\n```",
+    );
+  }
+
+  appendContent(parts, response.content, hasFilteredContent);
 
   // LLM extraction result (from extraction_schema or extraction_prompt)
   if (response.extraction_result && !hasFilteredContent) {
@@ -237,6 +285,8 @@ export function formatScrapeResponse(response: UnifiedScrapeResponse): string {
         `Content was delivered but may contain anti-bot artifacts.`,
     );
   }
+
+  appendSuggestions(parts, response.suggestions);
 
   return parts.join("\n");
 }
