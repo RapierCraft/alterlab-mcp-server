@@ -1,3 +1,4 @@
+import { BILLING_URL } from "./links.js";
 import {
   TIER_NAMES,
   TIER_PRICES,
@@ -377,7 +378,7 @@ export function formatBalanceResponse(balance: BalanceResponse): string {
     `- Total deposited: $${deposited}`,
     `- Total spent: $${spent}`,
     `\nFor spending breakdown and estimated runway: use \`alterlab_get_usage\``,
-    `Add funds: https://alterlab.io/dashboard/billing`,
+    `Add funds: ${BILLING_URL}`,
   ];
 
   return lines.join("\n");
@@ -393,7 +394,7 @@ export function formatBalanceResponse(balance: BalanceResponse): string {
 export function formatBalanceWarning(warning: BalanceWarning | null): string {
   if (!warning) return "";
 
-  const fundUrl = "https://alterlab.io/dashboard/billing";
+  const fundUrl = BILLING_URL;
   switch (warning.level) {
     case "exhausted":
       return (

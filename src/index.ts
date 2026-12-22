@@ -4,7 +4,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { AlterLabClient } from "./client.js";
 import { type Config } from "./config.js";
-import { ensureAuth } from "./auth.js";
+import { ensureAuth, runBrowserApproval } from "./auth.js";
+import { KeyGate } from "./signup.js";
 import { toolDescription } from "./shared/descriptions.js";
 import { toolMeta } from "./shared/annotations.js";
 import { CONFIG_FILE_PATH } from "./config.js";
@@ -109,7 +110,7 @@ import {
 
 import { getJobSchema, getJobDescription, handleGetJob } from "./tools/job.js";
 
-function createServer(config: Config): McpServer {
+function createServer(config: Config, gate?: KeyGate): McpServer {
   const client = new AlterLabClient(config);
 
   const server = new McpServer({
@@ -120,7 +121,12 @@ function createServer(config: Config): McpServer {
   // Every tool is registered with a title and annotations (see shared/annotations.ts).
   const register = (name: string, description: string, shape: any, cb: (params: any) => any) => {
     const { title, annotations } = toolMeta(name);
-    server.registerTool(name, { title, description, inputSchema: shape, annotations }, cb);
+    const gated = async (params: any) => {
+      const signIn = await gate?.require(server.server.getClientVersion()?.name);
+      if (signIn) return { isError: true, content: [{ type: "text" as const, text: signIn }] };
+      return cb(params);
+    };
+    server.registerTool(name, { title, description, inputSchema: shape, annotations }, gated);
   };
 
   // Register tools
@@ -341,7 +347,8 @@ async function main() {
       }
     }
     // Re-run ensureAuth which will trigger the interactive flow
-    await ensureAuth();
+    const setup = await ensureAuth();
+    if (!setup.apiKey && !(await runBrowserApproval(setup))) process.exit(1);
     process.stderr.write(
       "\n  Setup complete. You can now add this server to your MCP client.\n\n",
     );
@@ -349,7 +356,7 @@ async function main() {
   }
 
   const config = await ensureAuth();
-  const server = createServer(config);
+  const server = createServer(config, new KeyGate(config));
 
   const transport = new StdioServerTransport();
   await server.connect(transport);

@@ -1,19 +1,15 @@
 /**
- * OAuth 2.0 Device Authorization Grant (RFC 8628) client-side flow.
+ * Key resolution at startup.
  *
- * Authentication priority chain:
  *   1. ALTERLAB_API_KEY environment variable
  *   2. ~/.alterlab/config.json
- *   3. Interactive auth (TTY only):
- *      a. 5-second countdown — press any key to switch to manual paste
- *      b. Device flow (POST /auth/device → open browser → poll /auth/token)
- *      c. Fallback: manual API key paste
+ *   3. In a terminal: browser approval (see signup.ts), or paste a key
+ *   4. Otherwise (an MCP client started us): no key; the server still starts and
+ *      tool calls return the approval link
  *
  * All user-facing output goes to stderr — stdout is reserved for MCP protocol.
  */
 
-import * as https from "https";
-import * as http from "http";
 import * as readline from "readline";
 import { execFile } from "child_process";
 import {
@@ -23,86 +19,8 @@ import {
   loadConfigFromFile,
   saveConfigToFile,
 } from "./config.js";
-
-// ---------------------------------------------------------------------------
-// Types for device flow API responses
-// ---------------------------------------------------------------------------
-
-interface DeviceAuthResponse {
-  device_code: string;
-  user_code: string;
-  verification_url: string;
-  verification_url_complete?: string;
-  interval: number; // seconds between polls
-  expires_in: number; // seconds until codes expire
-}
-
-interface TokenSuccessResponse {
-  api_key: string;
-  account_id?: string;
-  created_at?: string;
-}
-
-interface TokenPendingResponse {
-  error: "authorization_pending" | "slow_down";
-}
-
-interface TokenErrorResponse {
-  error: "expired_token" | "access_denied" | string;
-}
-
-type TokenResponse =
-  | TokenSuccessResponse
-  | TokenPendingResponse
-  | TokenErrorResponse;
-
-// ---------------------------------------------------------------------------
-// HTTP helper — wraps Node's built-in https/http for simple JSON requests
-// ---------------------------------------------------------------------------
-
-function postJson(
-  url: string,
-  body: Record<string, string>,
-): Promise<{ status: number; data: unknown }> {
-  return new Promise((resolve, reject) => {
-    const payload = JSON.stringify(body);
-    const parsed = new URL(url);
-    const options: http.RequestOptions = {
-      hostname: parsed.hostname,
-      port: parsed.port || (parsed.protocol === "https:" ? 443 : 80),
-      path: parsed.pathname + parsed.search,
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Content-Length": Buffer.byteLength(payload),
-        "User-Agent": "alterlab-mcp-server",
-        Accept: "application/json",
-      },
-    };
-
-    const transport = parsed.protocol === "https:" ? https : http;
-    const req = transport.request(options, (res) => {
-      let raw = "";
-      res.on("data", (chunk: Buffer) => {
-        raw += chunk.toString();
-      });
-      res.on("end", () => {
-        try {
-          resolve({ status: res.statusCode ?? 0, data: JSON.parse(raw) });
-        } catch {
-          resolve({ status: res.statusCode ?? 0, data: raw });
-        }
-      });
-    });
-
-    req.on("error", reject);
-    req.setTimeout(15_000, () => {
-      req.destroy(new Error("Request timed out"));
-    });
-    req.write(payload);
-    req.end();
-  });
-}
+import { API_KEYS_URL } from "./links.js";
+import { pollSignup, startSignup, type PendingSignup } from "./signup.js";
 
 // ---------------------------------------------------------------------------
 // Browser launcher
@@ -142,117 +60,47 @@ function openBrowser(url: string): void {
 }
 
 // ---------------------------------------------------------------------------
-// Device flow
+// Browser approval (terminal)
 // ---------------------------------------------------------------------------
 
-async function runDeviceFlow(apiUrl: string): Promise<string | null> {
-  process.stderr.write(
-    "\n  Attempting device authorization flow...\n",
-  );
-
-  // Step 1: Request device & user codes
-  let deviceResp: { status: number; data: unknown };
+/** Returns true once the key is approved, stored and set on `config`. */
+export async function runBrowserApproval(config: Config): Promise<boolean> {
+  let pending: PendingSignup;
   try {
-    deviceResp = await postJson(`${apiUrl}/auth/device`, {
-      client_id: "alterlab-mcp-server",
-      scope: "api_key:create",
-    });
+    pending = await startSignup(config.apiUrl, "terminal setup");
   } catch (err) {
-    process.stderr.write(
-      `  Device flow unavailable (network error: ${String(err)})\n`,
-    );
-    return null;
+    process.stderr.write(`  Browser sign-in unavailable (${String(err)})\n`);
+    return false;
   }
 
-  if (deviceResp.status === 404) {
-    // Backend endpoints not yet live — caller will fall back to manual paste
-    process.stderr.write(
-      "  Device flow not yet available on this server — falling back to manual entry.\n",
-    );
-    return null;
-  }
-
-  if (deviceResp.status !== 200) {
-    process.stderr.write(
-      `  Device flow returned unexpected status ${deviceResp.status} — falling back to manual entry.\n`,
-    );
-    return null;
-  }
-
-  const device = deviceResp.data as DeviceAuthResponse;
-  if (!device.device_code || !device.user_code || !device.verification_url) {
-    process.stderr.write(
-      "  Device flow response missing required fields — falling back to manual entry.\n",
-    );
-    return null;
-  }
-
-  // Step 2: Show the user what to do
-  const verifyUrl = device.verification_url_complete ?? device.verification_url;
   process.stderr.write(
     [
       "",
       "  ── AlterLab Authentication ─────────────────────────────",
-      `  Open this link to authenticate:`,
-      `  ${verifyUrl}`,
+      "  Open this link, sign in or create a free account, and approve:",
+      `  ${pending.url}`,
       "",
-      `  Your device code: ${device.user_code}`,
+      `  Approval code: ${pending.userCode}`,
       "  ──────────────────────────────────────────────────────────",
       "",
     ].join("\n"),
   );
+  openBrowser(pending.url);
 
-  // Step 3: Open browser automatically
-  openBrowser(verifyUrl);
-
-  // Step 4: Poll /auth/token until success, expiry, or error
-  const pollInterval = Math.max((device.interval ?? 5) * 1_000, 5_000);
-  const expiresAt = Date.now() + (device.expires_in ?? 900) * 1_000;
-
-  process.stderr.write("  Waiting for authentication");
-
-  while (Date.now() < expiresAt) {
-    await new Promise((r) => setTimeout(r, pollInterval));
+  process.stderr.write("  Waiting for approval");
+  for (;;) {
+    await new Promise((r) => setTimeout(r, pending.intervalMs));
     process.stderr.write(".");
-
-    let tokenResp: { status: number; data: unknown };
-    try {
-      tokenResp = await postJson(`${apiUrl}/auth/token`, {
-        client_id: "alterlab-mcp-server",
-        device_code: device.device_code,
-        grant_type: "urn:ietf:params:oauth:grant-type:device_code",
-      });
-    } catch {
-      // Network hiccup — keep polling
-      continue;
-    }
-
-    const tokenData = tokenResp.data as TokenResponse;
-
-    if (tokenResp.status === 200 && "api_key" in tokenData) {
+    const state = await pollSignup(config, pending);
+    if (state === "approved") {
       process.stderr.write(" ✓\n\n");
-      return (tokenData as TokenSuccessResponse).api_key;
+      return true;
     }
-
-    if ("error" in tokenData) {
-      const err = (tokenData as TokenPendingResponse | TokenErrorResponse).error;
-      if (err === "authorization_pending") {
-        continue;
-      }
-      if (err === "slow_down") {
-        await new Promise((r) => setTimeout(r, pollInterval));
-        continue;
-      }
-      // expired_token, access_denied, or unknown error
-      process.stderr.write(
-        `\n  Authentication failed: ${err}\n`,
-      );
-      return null;
+    if (state !== "pending") {
+      process.stderr.write(`\n  Sign-in ${state}.\n`);
+      return false;
     }
   }
-
-  process.stderr.write("\n  Authentication timed out.\n");
-  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -271,7 +119,7 @@ function promptForApiKey(): Promise<string> {
       [
         "",
         "  ── AlterLab API Key Setup ─────────────────────────────",
-        "  Get your API key at: https://alterlab.io/dashboard/api-keys",
+        `  Get your API key at: ${API_KEYS_URL}`,
         "",
         "  Paste your API key: ",
       ].join("\n"),
@@ -397,56 +245,36 @@ async function waitForKeypressOrTimeout(timeoutMs = 5_000): Promise<boolean> {
 // Main exported function
 // ---------------------------------------------------------------------------
 
+/** Placeholders copied from install snippets are treated as "no key". */
+function isPlaceholder(key: string): boolean {
+  return /^(your[_-]api[_-]key|sk_live_(\.\.\.|your_key(_here)?)|\$\{.*\})$/i.test(key.trim());
+}
+
 /**
- * Ensure a valid AlterLab API key is available and return a Config object.
- *
- * Resolution order:
- *   1. ALTERLAB_API_KEY environment variable
- *   2. ~/.alterlab/config.json
- *   3. Interactive auth (only when running in a TTY):
- *      a. 5-second countdown — press any key to switch to manual paste
- *      b. OAuth 2.0 Device Authorization Grant flow (if countdown expires)
- *      c. Manual API key paste (if keypress during countdown, or device flow fails)
- *
- * When not running in a TTY (e.g., as an MCP server subprocess), emits a
- * helpful error on stderr and exits with code 1 if no key is found.
+ * Return the API key config. Without a key in a non-terminal (an MCP client
+ * subprocess) `apiKey` is empty and tool calls handle sign-in (KeyGate).
  */
 export async function ensureAuth(): Promise<Config> {
-  // 1. Environment variable (highest priority — existing behavior)
   const envConfig = loadConfig();
-  if (envConfig) {
+  if (envConfig && !isPlaceholder(envConfig.apiKey)) {
     return envConfig;
   }
+  delete process.env.ALTERLAB_API_KEY;
 
-  // 2. Config file
   const fileConfig = loadConfigFromFile();
   if (fileConfig) {
     return fileConfig;
   }
 
-  const apiUrl = getApiUrl();
+  const config: Config = { apiKey: "", apiUrl: getApiUrl() };
 
-  // 3. Interactive auth — only possible in a TTY
   if (!process.stdin.isTTY) {
     process.stderr.write(
-      [
-        "",
-        "  Error: No API key found for AlterLab MCP Server.",
-        "",
-        "  Add your API key to your MCP client config:",
-        '    "env": { "ALTERLAB_API_KEY": "sk_live_..." }',
-        "",
-        "  Or run the server interactively once to authenticate:",
-        "    npx -y alterlab-mcp-server",
-        "",
-        "  Get your API key at: https://alterlab.io/dashboard/api-keys",
-        "",
-      ].join("\n"),
+      "  No AlterLab API key yet: the first tool call returns a browser approval link.\n",
     );
-    process.exit(1);
+    return config;
   }
 
-  // Running interactively — show welcome banner
   process.stderr.write(
     [
       "",
@@ -461,44 +289,28 @@ export async function ensureAuth(): Promise<Config> {
     ].join("\n"),
   );
 
-  // 3a. 5-second countdown — lets the user interrupt before device flow starts
+  // 5-second countdown — lets the user choose manual paste instead
   const userPressedKey = await waitForKeypressOrTimeout(5_000);
 
-  let apiKey: string | null = null;
-
   if (userPressedKey) {
-    // User pressed a key — skip device flow, go straight to manual paste
     process.stderr.write("  (Switching to manual key entry)\n\n");
-    apiKey = await promptForApiKey();
-  } else {
-    // Countdown expired — attempt device flow
-    const deviceApiKey = await runDeviceFlow(apiUrl);
-    apiKey = deviceApiKey;
-
-    // 3b. Fallback to manual paste if device flow failed or unavailable
-    if (!apiKey) {
-      apiKey = await promptForApiKey();
-    }
+  } else if (await runBrowserApproval(config)) {
+    process.stderr.write("  ✓ Signed in\n\n");
+    return config;
   }
 
-  if (!apiKey) {
-    process.stderr.write(
-      "\n  Error: No API key provided. Exiting.\n\n",
-    );
+  config.apiKey = await promptForApiKey();
+  if (!config.apiKey) {
+    process.stderr.write("\n  Error: No API key provided. Exiting.\n\n");
     process.exit(1);
   }
 
-  // Persist for future runs
   try {
-    saveConfigToFile(apiKey);
-    process.stderr.write(
-      `  ✓ API key saved to ~/.alterlab/config.json\n\n`,
-    );
+    saveConfigToFile(config.apiKey);
+    process.stderr.write("  ✓ API key saved to ~/.alterlab/config.json\n\n");
   } catch (err) {
-    process.stderr.write(
-      `  Warning: Could not save config file: ${String(err)}\n`,
-    );
+    process.stderr.write(`  Warning: Could not save config file: ${String(err)}\n`);
   }
 
-  return { apiKey, apiUrl };
+  return config;
 }

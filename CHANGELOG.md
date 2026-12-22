@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The server now starts without an API key. Tool calls return a browser approval link; the key is picked up without restarting the client and stored in `~/.alterlab/config.json`.
+- Terminal sign-in uses the same approval flow (the old `/auth/device` endpoints did not exist).
+
+### Fixed
+
+- Sign-up and dashboard links no longer point to `app.alterlab.io`, which does not resolve (#793).
+- Removed the Smithery badge and install command (there is no listing).
+
 ## [1.13.42] - 2026-12-17
 
 - Sync the shared tool definitions with AlterLab
