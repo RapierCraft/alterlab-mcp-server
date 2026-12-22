@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.13.43] - 2026-12-22
+
+- Sync the shared tool definitions with AlterLab
+
 ## [1.13.42] - 2026-12-17
 
 - Sync the shared tool definitions with AlterLab
