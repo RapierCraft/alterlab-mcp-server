@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.13.44] - 2026-12-27
+
+### Fixed
+
+- Finished scrapes return their page content again. The API's compact response has no `billing` field, and the server reported it as a job that was still running. This affected `alterlab_scrape`, `alterlab_batch_scrape` and `alterlab_screenshot`.
+
 ## [1.13.43] - 2026-12-22
 
 - Sync the shared tool definitions with AlterLab

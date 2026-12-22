@@ -36,7 +36,7 @@ import {
 
 // Read version from package.json at build time is complex with ESM,
 // so we hardcode it and keep in sync with package.json.
-const VERSION = "1.13.43";
+const VERSION = "1.13.44";
 const MAX_RETRIES = 2;
 /** Total time spent sleeping between retries never exceeds this. */
 const MAX_TOTAL_RETRY_WAIT_MS = 30_000;
@@ -187,7 +187,9 @@ export class AlterLabClient {
     return this.request<UnifiedScrapeResponse>(
       "POST",
       "/api/v1/scrape",
-      params,
+      // Without this the API sends MCP callers a compact body that drops
+      // screenshot_url, pdf_url, title, extraction and truncation details.
+      { response: "full", ...params },
     );
   }
 
