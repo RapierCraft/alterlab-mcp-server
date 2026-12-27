@@ -5,14 +5,13 @@
 <h1 align="center">AlterLab MCP Server</h1>
 
 <p align="center">
-  <strong>Give Claude, Cursor, and Windsurf the ability to scrape any website, extract structured data, and take screenshots — with automatic anti-bot bypass.</strong>
+  <strong>Give Claude, Cursor and Windsurf live web pages as clean data: read pages, extract fields, take screenshots, search and crawl.</strong>
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/alterlab-mcp-server"><img src="https://img.shields.io/npm/v/alterlab-mcp-server.svg" alt="npm version" /></a>
   <a href="https://www.npmjs.com/package/alterlab-mcp-server"><img src="https://img.shields.io/npm/dm/alterlab-mcp-server.svg" alt="npm downloads" /></a>
   <a href="https://github.com/RapierCraft/alterlab-mcp-server/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/alterlab-mcp-server.svg" alt="license" /></a>
-  <a href="https://smithery.ai/server/alterlab-mcp-server"><img src="https://smithery.ai/badge/alterlab-mcp-server" alt="Smithery" /></a>
 </p>
 
 <p align="center">
@@ -21,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://app.alterlab.io/signin?redirect=/dashboard/keys&source=mcp&utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server"><strong>Get Started Free &rarr;</strong></a> &nbsp; $1 free balance on signup &mdash; up to 5,000 scrapes.
+  <a href="https://alterlab.io/signup?redirect=/dashboard/keys&source=mcp&utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server"><strong>Get Started Free &rarr;</strong></a> &nbsp; Up to 5,000 free requests, no credit card.
 </p>
 
 ---
@@ -40,12 +39,6 @@ Then set your API key: `export ALTERLAB_API_KEY=sk_live_...` or add it to `.clau
 
 Click the **Install in Cursor** badge above, or add the server to `.cursor/mcp.json` (see [full config](#install-in-cursor) below).
 
-### Smithery
-
-```bash
-npx -y @smithery/cli install alterlab-mcp-server --client claude
-```
-
 ### Remote (no install, OAuth)
 
 AlterLab also runs a hosted MCP server at `https://mcp.alterlab.io/mcp`. It signs you in with OAuth, so there is no API key to paste and nothing to run locally:
@@ -58,34 +51,28 @@ Any client that supports remote MCP servers can use the same URL. Its OAuth meta
 
 ---
 
-## Why AlterLab Instead of WebFetch or Browser MCP?
+## What it does
 
-Claude's built-in `WebFetch` tool and open-source browser MCP servers fail on most real-world websites. They cannot bypass Cloudflare, render JavaScript SPAs, or extract structured data.
+- Reads any public page as Markdown, text, HTML or JSON
+- Loads pages that build their content with JavaScript in a real browser
+- Extracts named fields with a ready-made profile or your own JSON schema
+- Takes full-page screenshots and PDFs
+- Searches the web, lists the URLs on a site, and crawls whole sites
+- Shows the likely cost before a job runs
 
-AlterLab replaces broken fetch tools with **one MCP server** that actually works:
+## How pricing works
 
-| Capability | WebFetch / fetch() | Browser MCP | AlterLab MCP |
-|---|---|---|---|
-| Anti-bot bypass (Cloudflare, DataDome, Akamai) | No | Partial | Yes &mdash; automatic |
-| JavaScript rendering (React, Angular, Vue SPAs) | No | Yes (slow) | Yes &mdash; headless Chromium |
-| Structured data extraction (JSON, Schema.org) | No | No | Yes &mdash; built-in profiles |
-| Smart tier escalation (cheapest method first) | N/A | N/A | Yes &mdash; saves 60-80% |
-| Residential proxy rotation (195+ countries) | No | No | Yes |
-| Screenshot and PDF capture | No | Screenshot only | Yes &mdash; both |
-| OCR text extraction from images | No | No | Yes |
-| Cost per request | Free (but fails) | Free (but slow) | From $0.0002 |
+Every request starts at the lightest tier and steps up only when the page needs more. You pay for the tier that returned the page. Failed requests are not billed.
 
-## How Does AlterLab Web Scraping Work?
+| Tier | What it handles | Per request |
+|---|---|---|
+| Direct fetch | Static pages, blogs, docs, news | $0.0002 |
+| Full HTTP client | Modern sites and JSON endpoints | $0.0003 |
+| Managed sessions | Cookies, redirects and retries handled for you | $0.002 |
+| Full browser rendering | React, Vue, Angular, infinite scroll | $0.004 |
+| Fortress | Extended browser sessions for the most demanding pages | $0.02 |
 
-AlterLab uses a multi-tier scraping architecture. It automatically selects the cheapest method capable of fetching each URL:
-
-1. **Curl** ($0.0002/req) &mdash; Direct HTTP for static pages, RSS feeds, public APIs
-2. **HTTP** ($0.0003/req) &mdash; TLS fingerprint rotation for moderately protected sites
-3. **Stealth** ($0.002/req) &mdash; Browser impersonation for Cloudflare/DataDome-protected sites
-4. **Light JS** ($0.0025/req) &mdash; Lightweight JS extraction from server-rendered HTML
-5. **Browser** ($0.004/req) &mdash; Full headless Chromium for JavaScript-heavy SPAs
-
-Auto mode starts at Tier 1 and escalates only when blocked. Most websites resolve at Tiers 1-2, so **$1 gets you 1,000 to 5,000 scrapes** depending on the sites you target.
+Current prices: https://alterlab.io/pricing
 
 ---
 
@@ -145,15 +132,9 @@ Add to Windsurf MCP settings (`~/.codeium/windsurf/mcp_config.json`):
 }
 ```
 
-### Install via Smithery
-
-```bash
-npx -y @smithery/cli install alterlab-mcp-server --client claude
-```
-
 ### Get Your API Key
 
-1. [Sign up free](https://app.alterlab.io/signin?redirect=/dashboard/keys&source=mcp&utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server) &mdash; $1 free balance on signup
+1. [Sign up free](https://alterlab.io/signup?redirect=/dashboard/keys&source=mcp&utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server) &mdash; up to 5,000 free requests, no credit card
 2. Go to **Dashboard &rarr; API Keys** and copy your key
 3. Paste it into the `ALTERLAB_API_KEY` field in your MCP config
 
@@ -163,7 +144,7 @@ npx -y @smithery/cli install alterlab-mcp-server --client claude
 
 ### `alterlab_scrape` &mdash; Scrape Any Webpage
 
-Scrape a URL and return its content as markdown, text, HTML, or JSON. Automatically handles anti-bot protection with tier escalation. Returns markdown by default &mdash; optimized for LLM context windows.
+Scrape a URL and return its content as markdown, text, HTML, or JSON. Starts at the lightest tier and steps up only when the page needs more. Returns markdown by default &mdash; optimized for LLM context windows.
 
 ```
 "Scrape https://www.amazon.com/dp/B0BSHF7WHW and summarize the product"
@@ -181,7 +162,7 @@ Scrape a URL and return its content as markdown, text, HTML, or JSON. Automatica
 | `evidence`, `promote_schema_org`, `filter_content` | boolean | &mdash; | Extraction behaviour |
 | `cache`, `cache_ttl`, `force_refresh` | boolean / number / boolean | &mdash; | Response caching (`cache_ttl` 60-86400) |
 | `render_js` | boolean \| `"auto"` | API default | Headless browser (forces Browser tier, $0.004) |
-| `use_proxy`, `proxy_country` | boolean, string | &mdash; | Premium proxy (+$0.0002) and geo-targeting |
+| `use_proxy`, `proxy_country` | boolean, string | &mdash; | Proxy routing (+$0.0002); a chosen country has its own price |
 | `use_own_proxy`, `use_system_proxy`, `proxy_integration_id` | boolean, boolean, string | &mdash; | Bring-your-own-proxy selection |
 | `skip_tls_verification` | boolean | &mdash; | Omit (recommended) = verify, fall back on invalid certs; `true` skip, `false` require valid cert |
 | `wait_for`, `wait_until`, `wait_condition` | string | &mdash; | Selector / load-event waits |
@@ -419,35 +400,9 @@ Build agentic workflows that watch the web:
 
 ---
 
-## Pricing &mdash; Pay-As-You-Go Web Scraping
+## Pricing
 
-No subscriptions. No monthly minimums. Add balance and use it whenever you need it.
-
-### Base Scraping Costs
-
-| Tier | Method | Cost per Request | Use Case |
-|---|---|---|---|
-| Curl | Direct HTTP | $0.0002 | Static pages, RSS feeds, public APIs |
-| HTTP | TLS fingerprinting | $0.0003 | Sites with basic bot detection |
-| Stealth | Browser impersonation | $0.002 | Cloudflare, DataDome, PerimeterX protected sites |
-| Light JS | JSON extraction | $0.0025 | Server-rendered pages needing structured data |
-| Browser | Headless Chromium | $0.004 | Full JavaScript SPAs (React, Angular, Vue) |
-
-### Optional Add-Ons
-
-| Add-On | Extra Cost | Description |
-|---|---|---|
-| JavaScript Rendering | forces Browser tier | No separate add-on: `render_js` bills the Browser tier ($0.004) |
-| PDF Generation | +$0.0004 | PDF of the rendered page |
-| LLM Extraction / Embeddings | +$0.001 | `extraction_schema` / `extraction_prompt`, `embeddings` |
-| POST requests | x1.5 | `method: "POST"` costs 1.5x the tier price |
-| Own proxy (BYOP) | -20% | `use_own_proxy` discount on the tier price |
-| Search | $0.001 / $0.004 | duckduckgo / google and bing engines |
-| Screenshot Capture | +$0.0002 | Full-page PNG screenshot |
-| Premium Proxy | +$0.0002 | Geo-targeted residential proxy (195+ countries) |
-| OCR Text Extraction | +$0.001 | Extract text from images on the page |
-
-**$1 = 5,000 light scrapes.** New accounts get $1 free balance on signup.
+Pay as you go. See [how pricing works](#how-pricing-works) above and the [pricing page](https://alterlab.io/pricing) for tiers and add-ons.
 
 ---
 
@@ -455,7 +410,7 @@ No subscriptions. No monthly minimums. Add balance and use it whenever you need 
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `ALTERLAB_API_KEY` | Yes | &mdash; | Your API key ([get one free](https://app.alterlab.io/signin?redirect=/dashboard/keys&source=mcp&utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server)) |
+| `ALTERLAB_API_KEY` | Yes | &mdash; | Your API key ([get one free](https://alterlab.io/signup?redirect=/dashboard/keys&source=mcp&utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server)) |
 | `ALTERLAB_API_URL` | No | `https://api.alterlab.io` | API base URL (for self-hosted or development) |
 
 ---
@@ -466,21 +421,13 @@ No subscriptions. No monthly minimums. Add balance and use it whenever you need 
 
 Install the AlterLab MCP server. For Claude Code, run `claude mcp add alterlab -- npx -y alterlab-mcp-server@latest` and set your `ALTERLAB_API_KEY`. For Claude Desktop, Cursor, or Windsurf, add the JSON config block to your MCP settings file. Once configured, your AI assistant can scrape any URL, extract structured data, and take screenshots directly in conversation.
 
-### Can Claude scrape websites that are behind Cloudflare or anti-bot protection?
-
-Yes. AlterLab automatically handles Cloudflare, DataDome, PerimeterX, Akamai, and other anti-bot systems. It uses a multi-tier approach that starts with the cheapest method and escalates only when blocked. You don't need to configure anything &mdash; anti-bot bypass is fully automatic.
-
 ### What is an MCP server and how does it work with Claude?
 
-MCP (Model Context Protocol) is Anthropic's open standard for connecting AI assistants to external tools and data sources. An MCP server is a small program that exposes tools &mdash; like web scraping &mdash; that Claude, Cursor, or Windsurf can call during a conversation. The AlterLab MCP server gives your AI assistant 23 tools: scrape, extract, screenshot, crawl, search, map, batch scraping, session management, beta features, and more.
+MCP (Model Context Protocol) is Anthropic's open standard for connecting AI assistants to external tools and data sources. An MCP server is a small program that exposes tools &mdash; like web scraping &mdash; that Claude, Cursor, or Windsurf can call during a conversation. The AlterLab MCP server gives your AI assistant tools to scrape, extract, screenshot, crawl, search, map, batch scraping, session management, beta features, and more.
 
-### How is AlterLab different from Firecrawl, ScrapingBee, or Apify MCP servers?
+### Can I get product data as JSON?
 
-AlterLab starts at $0.0002 per request &mdash; 5-20x cheaper than most scraping APIs &mdash; because it only uses expensive browser rendering when a site actually requires it. Smart tier escalation means you pay for what each site needs, not the maximum. AlterLab also includes built-in structured data extraction with pre-built profiles (product, article, job posting, etc.).
-
-### Can I scrape Amazon, Walmart, and other e-commerce sites from Claude?
-
-Yes. AlterLab handles all major e-commerce anti-bot protection. Use the `alterlab_extract` tool with `extraction_profile: "product"` to get structured JSON: product name, price, currency, rating, review count, availability, and images &mdash; ready for analysis, comparison, or data pipelines.
+Yes. Call `alterlab_extract` with `extraction_profile: "product"` on content you already have, or `alterlab_scrape` with an `extraction_schema` to fetch and extract in one step.
 
 ### Can Cursor scrape documentation and generate code from it?
 
@@ -492,7 +439,7 @@ Yes. Use `render_js: true` or set `mode: "js"` to enable full headless Chromium 
 
 ### What output format is best for AI and LLM context windows?
 
-Use markdown (the default). It preserves document structure &mdash; headings, tables, lists, links &mdash; while being 60-80% smaller than raw HTML. Claude, GPT-4, and other LLMs process markdown significantly better than HTML. AlterLab's markdown output is specifically optimized for LLM context windows.
+Use markdown (the default). It preserves document structure &mdash; headings, tables, lists, links. Claude, GPT-4, and other LLMs process markdown significantly better than HTML. AlterLab's markdown output is specifically optimized for LLM context windows.
 
 ### Is there rate limiting?
 
@@ -556,8 +503,8 @@ npm run build
 
 ## Support
 
-- [API Documentation](https://docs.alterlab.io/api?utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server)
-- [Dashboard & API Keys](https://app.alterlab.io/dashboard?utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server)
+- [API Documentation](https://alterlab.io/docs?utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server)
+- [Dashboard & API Keys](https://alterlab.io/dashboard?utm_source=mcp&utm_medium=integration&utm_campaign=mcp_server)
 - [GitHub Issues](https://github.com/RapierCraft/alterlab-mcp-server/issues)
 - [support@alterlab.io](mailto:support@alterlab.io)
 
