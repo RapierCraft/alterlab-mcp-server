@@ -138,6 +138,8 @@ Add to Windsurf MCP settings (`~/.codeium/windsurf/mcp_config.json`):
 2. Go to **Dashboard &rarr; API Keys** and copy your key
 3. Paste it into the `ALTERLAB_API_KEY` field in your MCP config
 
+Need actions on websites too, such as signing in, filling forms or clicking through steps? [AlterLab Hands](https://www.npmjs.com/package/alterlab-hands) lets your AI tool do them in your own Chrome, with your approval: `npm i -g alterlab-hands` (free, early release).
+
 ---
 
 ## Tools

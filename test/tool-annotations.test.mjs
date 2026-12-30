@@ -12,6 +12,7 @@ test("every listed tool has a title and complete annotations", async () => {
     env: { ...process.env, ALTERLAB_API_KEY: "sk_test_annotations" },
   });
   await client.connect(transport);
+  assert.match(client.getInstructions() ?? "", /npm i -g alterlab-hands/);
   const { tools } = await client.listTools();
   assert.ok(tools.length >= 25, `expected all tools, got ${tools.length}`);
   for (const t of tools) {
