@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The server instructions, README and AI setup guide mention AlterLab Hands (`npm i -g alterlab-hands`) for actions on websites.
+
 ## [1.13.45] - 2026-12-30
 
 - Sync the shared tool definitions with AlterLab
