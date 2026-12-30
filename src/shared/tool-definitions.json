@@ -4280,6 +4280,29 @@
             "type": "string",
             "maxLength": 4000,
             "description": "The user's own words for this task. account_create is refused unless it names the site."
+          },
+          "files": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "properties": {
+                "filename": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "description": "File name with its extension, e.g. logo.png"
+                },
+                "content_base64": {
+                  "type": "string",
+                  "description": "The file's bytes, base64-encoded. A path or URL is not read"
+                }
+              },
+              "required": [
+                "filename",
+                "content_base64"
+              ]
+            },
+            "description": "Files the task will upload to the site (3 MB each, 6 MB together); deleted when the task ends. The result lists each file_id and sha256"
           }
         },
         "required": [
@@ -4338,7 +4361,7 @@
                 {"type": "object", "properties": {"type": {"type": "string", "const": "inspect"}, "max_elements": {"maximum": 500, "minimum": 1, "type": "integer", "description": "Maximum number of elements returned (1-500)"}}, "required": ["type"], "description": "Return a capped map of the visible page elements (#39585). Delivered as ``action_results[i].element_map``: viewport/page size plus elements…"},
                 {"type": "object", "properties": {"type": {"type": "string", "const": "download"}, "selector": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' that starts the download"}, "url": {"anyOf": [{"maxLength": 2048, "type": "string"}, {"type": "null"}], "description": "http(s) URL of a download link to open"}, "timeout_ms": {"maximum": 30000, "minimum": 1000, "type": "integer", "description": "Time to wait for the download to start and finish, in ms (1000-30000)"}, "max_bytes": {"anyOf": [{"maximum": 104857600, "minimum": 1, "type": "integer"}, {"type": "null"}], "description": "Reject files larger than this (also capped by the platform limit)"}, "max_files": {"maximum": 10, "minimum": 1, "type": "integer", "description": "Capture up to this many files started by the trigger. 1 (default) waits for one download;…"}, "max_total_bytes": {"anyOf": [{"maximum": 104857600, "minimum": 1, "type": "integer"}, {"type": "null"}], "description": "Aggregate size limit across all files of this action (multi-file only)"}, "quiet_ms": {"maximum": 10000, "minimum": 100, "type": "integer", "description": "Multi-file: stop collecting after this many ms without a new download"}, "bundle": {"enum": ["none", "zip"], "type": "string", "description": "'zip' also stores one deterministic ZIP of all captured files, created only after every f…"}, "frame": {"anyOf": [{"maxLength": 500, "type": "string"}, {"items": {"maxLength": 500, "type": "string"}, "type": "array"}, {"type": "null"}], "description": "Selector of the <iframe> that contains the target; a list targets nested frames, outermos…"}, "integration_id": {"anyOf": [{"format": "uuid", "type": "string"}, {"type": "null"}], "description": "Optional active, validated S3 storage integration you own; the captured file is also deli…"}, "key_template": {"anyOf": [{"maxLength": 200, "type": "string"}, {"type": "null"}], "description": "Object key for delivery, appended to the integration prefix. Literal [A-Za-z0-9._-] segme…"}}, "required": ["type"], "description": "Capture one file download started by the page (#30596). Beta: not yet available. Requests containing this action are rejected with HTTP 400…"},
                 {"type": "object", "properties": {"type": {"type": "string", "const": "navigate"}, "url": {"maxLength": 2000, "type": "string", "description": "Absolute http(s) URL to open"}}, "required": ["type", "url"], "description": "Navigate the task's page to a URL inside the task's domain set."},
-                {"type": "object", "properties": {"type": {"type": "string", "const": "upload"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of <input type=file>"}, "file_id": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "id returned by the files endpoint"}, "artifact_id": {"anyOf": [{"format": "uuid", "type": "string"}, {"type": "null"}], "description": "id returned by the artifacts endpoint"}}, "required": ["type", "selector"], "description": "Attach a file to a file input: a task-staged file (POST /tasks/{id}/files) or an artifact. An artifact (POST /artifacts) is handed to the w…"},
+                {"type": "object", "properties": {"type": {"type": "string", "const": "upload"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of <input type=file> or a drop…"}, "file_id": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "id returned by the files endpoint"}, "artifact_id": {"anyOf": [{"format": "uuid", "type": "string"}, {"type": "null"}], "description": "id returned by the artifacts endpoint"}, "sha256": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "Refuse the upload unless the stored file has this sha256; alone, it selects the file"}}, "required": ["type", "selector"], "description": "Attach a file: one staged for the task (POST /tasks/{id}/files) or an artifact. The target is a file input, its label, an area holding one…"},
                 {"type": "object", "properties": {"type": {"type": "string", "const": "assert"}, "url_contains": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}]}, "text": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}], "description": "Visible page text"}, "selector": {"anyOf": [{"maxLength": 500, "type": "string"}, {"type": "null"}]}, "timeout_ms": {"maximum": 30000, "minimum": 0, "type": "integer"}, "on_fail": {"enum": ["abort", "continue"], "type": "string"}}, "required": ["type"], "description": "Check an expectation on the page. ``on_fail=\"continue\"`` (default) reports ``assertion_failed:<kind>`` in the action result and leaves the…"},
                 {"type": "object", "properties": {"type": {"type": "string", "const": "fill_secret"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of input"}, "secret": {"anyOf": [{"type": "string"}, {"type": "null"}], "description": "Name of a site_login or profile_field secret"}, "credential_request": {"anyOf": [{"format": "uuid", "type": "string"}, {"type": "null"}], "description": "Provided credential request to fill from (alterlab_request_credential)"}, "field": {"anyOf": [{"maxLength": 64, "type": "string"}, {"type": "null"}], "description": "Key to pick when the secret value is a JSON object (e.g. username)"}}, "required": ["type", "selector"], "description": "Fill a field from a vault secret by reference; the value is never returned."},
                 {"type": "object", "properties": {"type": {"type": "string", "const": "fill_payment"}, "selector": {"maxLength": 500, "type": "string", "description": "CSS selector, or XPath when prefixed with '//' or 'xpath=' of input"}, "instrument": {"format": "uuid", "type": "string", "description": "Id of a payment instrument (never card data)"}, "field": {"enum": ["expiry", "expiry_month", "expiry_year", "name"], "type": "string", "description": "Which saved-card field the step covers; PAN and CVC are not supported"}}, "required": ["type", "selector", "instrument", "field"], "description": "Pay with a site-stored card by reference (#40123); card numbers and CVCs are never accepted."},
@@ -4401,6 +4424,46 @@
         "required": [
           "task_id",
           "actions"
+        ]
+      }
+    },
+    {
+      "name": "alterlab_task_upload_file",
+      "title": "Add File To Browser Task",
+      "profiles": [
+        "agent",
+        "full"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "summary": "Hand a file to an open browser task so it can upload it to the site",
+      "description": "Hand a file (logo, profile picture, document, any attachment) to an open browser task. Send the bytes as base64: a path on your computer is not read. Up to 5 files of 3 MB: JPEG, PNG, GIF, WebP, PDF, Office and OpenDocument files, ZIP, TXT, CSV, TSV, Markdown and JSON. Location, camera and author details are removed from images. Returns file_id and sha256; nothing reaches the site until alterlab_task_act runs an upload action, which waits for the user's approval like any other change. The file is deleted when the task ends.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Open task that will upload the file"
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "File name with its extension, e.g. logo.png"
+          },
+          "content_base64": {
+            "type": "string",
+            "description": "The file's bytes, base64-encoded. A path or URL is not read"
+          }
+        },
+        "required": [
+          "task_id",
+          "filename",
+          "content_base64"
         ]
       }
     },
@@ -4488,7 +4551,7 @@
     },
     {
       "name": "alterlab_task_vision_act",
-      "title": "Browser Task Click By Coordinates",
+      "title": "Browser Task Click Or Drag By Coordinates",
       "profiles": ["agent", "full"],
       "annotations": {
         "readOnlyHint": false,
@@ -4496,8 +4559,8 @@
         "idempotentHint": false,
         "openWorldHint": true
       },
-      "summary": "Click coordinates you chose from a region screenshot, then read the page back",
-      "description": "Vision fallback: click the point (x, y in CSS pixels from the viewport origin) you picked from alterlab_task_vision_capture, then verify the result. Pass expect.text for text that should appear, or leave it to check that the page changed. The click is treated as a submit and asks for approval, unless your previous vision click was observed to be plain navigation. Each use is audited, flags the recipe for repair and counts toward a per-run cap, and past the cap it asks again. The result reports the class the click turned out to be. On awaiting_user show the pending request, call alterlab_task_answer, then retry unchanged.",
+      "summary": "Click or drag between coordinates you chose from a region screenshot, then read the page back",
+      "description": "Vision fallback: click the point (x, y in CSS pixels from the viewport origin) you picked from alterlab_task_vision_capture, then verify the result. To drag, also pass to_x and to_y: the pointer presses at x, y and releases there. Pass expect.text for text that should appear, or leave it to check that the page changed. The step is treated as a submit and asks for approval, unless your previous vision step was observed to be plain navigation. Each use is audited, flags the recipe for repair and counts toward a per-run cap, and past the cap it asks again. The result reports the class the step turned out to be. On awaiting_user show the pending request, call alterlab_task_answer, then retry unchanged.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4514,9 +4577,17 @@
             "type": "number",
             "description": "Vertical target in CSS pixels from the viewport origin"
           },
+          "to_x": {
+            "type": "number",
+            "description": "Drag end point, horizontal. Send with to_y"
+          },
+          "to_y": {
+            "type": "number",
+            "description": "Drag end point, vertical. Send with to_x"
+          },
           "selector": {
             "type": "string",
-            "description": "Region the point must fall inside; same value passed to capture"
+            "description": "Region the point, and a drag's end point, must fall inside; same value passed to capture"
           },
           "expect": {
             "type": "object",
